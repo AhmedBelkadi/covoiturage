@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\BookingStatus;
+use App\Enum\CancelledBy;
 use App\Enum\TripStatus;
 use App\Repository\BookingRepository;
 use Doctrine\DBAL\Types\Types;
@@ -18,6 +19,12 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_booking_status', fields: ['status'])]
 class Booking
 {
+    /** Passenger refund: 100 % up to this many hours before boarding... */
+    private const FULL_REFUND_HOURS = 24;
+
+    /** ...then 50 % up to this many hours before, then nothing. */
+    private const HALF_REFUND_HOURS = 2;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -52,6 +59,16 @@ class Booking
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $cancelledAt = null;
+
+    #[ORM\Column(length: 20, nullable: true, enumType: CancelledBy::class)]
+    private ?CancelledBy $cancelledBy = null;
+
+    /** Amount given back to the passenger (simulated payment), in centimes. */
+    #[ORM\Column]
+    private int $refundCents = 0;
+
     public function __construct(User $passenger, TripStop $fromStop, TripStop $toStop, int $seats)
     {
         $trip = $fromStop->getTrip();
@@ -83,6 +100,54 @@ class Booking
         $this->seats = $seats;
         $this->unitPriceCents = $trip->priceCentsBetween($fromStop, $toStop);
         $this->createdAt = new \DateTimeImmutable();
+    }
+
+    /**
+     * Marks the booking as cancelled and computes the refund.
+     * Seats are released by CancellationService.
+     */
+    public function cancel(CancelledBy $by, \DateTimeImmutable $now): void
+    {
+        if (BookingStatus::Confirmed !== $this->status) {
+            throw new \DomainException('Cette réservation est déjà annulée.');
+        }
+
+        if ($this->fromStop->getScheduledAt() <= $now) {
+            throw new \DomainException('Impossible d\'annuler après l\'heure de départ.');
+        }
+
+        $percent = CancelledBy::Driver === $by ? 100 : $this->passengerRefundPercent($now);
+
+        $this->refundCents = intdiv($this->getTotalPriceCents() * $percent, 100);
+        $this->status = BookingStatus::Cancelled;
+        $this->cancelledBy = $by;
+        $this->cancelledAt = $now;
+    }
+
+    private function passengerRefundPercent(\DateTimeImmutable $now): int
+    {
+        $departure = $this->fromStop->getScheduledAt();
+
+        return match (true) {
+            $now <= $departure->modify(sprintf('-%d hours', self::FULL_REFUND_HOURS)) => 100,
+            $now <= $departure->modify(sprintf('-%d hours', self::HALF_REFUND_HOURS)) => 50,
+            default => 0,
+        };
+    }
+
+    public function getCancelledAt(): ?\DateTimeImmutable
+    {
+        return $this->cancelledAt;
+    }
+
+    public function getCancelledBy(): ?CancelledBy
+    {
+        return $this->cancelledBy;
+    }
+
+    public function getRefundCents(): int
+    {
+        return $this->refundCents;
     }
 
     public function __toString(): string

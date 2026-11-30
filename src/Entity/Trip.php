@@ -133,6 +133,24 @@ class Trip
         $this->status = TripStatus::Completed;
     }
 
+    /**
+     * A trip can only be cancelled before it leaves.
+     */
+    public function cancel(\DateTimeImmutable $now): void
+    {
+        if (TripStatus::Published !== $this->status) {
+            throw new \DomainException('Seul un trajet publié peut être annulé.');
+        }
+
+        $first = $this->stops->first();
+
+        if ($first && $first->getScheduledAt() <= $now) {
+            throw new \DomainException('Un trajet déjà parti ne peut plus être annulé.');
+        }
+
+        $this->status = TripStatus::Cancelled;
+    }
+
     public function __toString(): string
     {
         $first = $this->stops->first();
