@@ -101,6 +101,38 @@ class Trip
         return $stop;
     }
 
+    /**
+     * Price of one seat between two stops: the sum of the legs travelled.
+     */
+    public function priceCentsBetween(TripStop $from, TripStop $to): int
+    {
+        $total = 0;
+
+        foreach ($this->legs as $leg) {
+            if ($leg->getPosition() >= $from->getPosition() && $leg->getPosition() < $to->getPosition()) {
+                $total += $leg->getPriceCents();
+            }
+        }
+
+        return $total;
+    }
+
+    /**
+     * A published trip is completed once its last stop is in the past.
+     */
+    public function complete(\DateTimeImmutable $now): void
+    {
+        if (TripStatus::Published !== $this->status) {
+            throw new \DomainException('Seul un trajet publié peut être terminé.');
+        }
+
+        if ($this->stops->count() < 2 || $this->stops->last()->getScheduledAt() > $now) {
+            throw new \DomainException('Le trajet n\'est pas encore arrivé à destination.');
+        }
+
+        $this->status = TripStatus::Completed;
+    }
+
     public function __toString(): string
     {
         $first = $this->stops->first();
