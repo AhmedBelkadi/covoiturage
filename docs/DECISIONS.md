@@ -57,3 +57,13 @@ Oui, dans la limite des places libres sur chacun des tronçons parcourus.
 
 **Qui note qui, et quand ?**
 Le passager note le conducteur et le conducteur note le passager, une fois par réservation, après un trajet effectué. Une réservation annulée ne permet pas de noter.
+
+## 30/11/2026 — Moteur de réservation (niveau 2)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Toute réservation passe par `BookingService`, dans une transaction | Places et réservation sont enregistrées ensemble, ou pas du tout | Mettre à jour les places depuis chaque contrôleur |
+| Verrou sur la ligne du trajet (`SELECT … FOR UPDATE`) | Les réservations d'un même trajet passent une par une, et le statut est relu à jour | Faire confiance à l'état chargé en mémoire |
+| Mise à jour conditionnelle des tronçons, puis contrôle du nombre de lignes modifiées | Un seul tronçon complet annule toute la réservation | Lire les places puis les écrire : surréservation possible |
+| Aucune réservation après l'heure prévue à l'arrêt de montée | On ne réserve pas un départ passé | Fermer seulement quand le trajet est marqué terminé |
+| Test avec 8 processus PHP simultanés sur la dernière place | Prouve le comportement avec de vraies connexions MySQL concurrentes | Test simulé dans un seul processus |
