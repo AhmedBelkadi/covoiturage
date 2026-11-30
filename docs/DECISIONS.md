@@ -22,3 +22,21 @@
 | Un seul type de compte (`User`) : on est conducteur dès qu'on a un véhicule | Une même personne peut être conducteur et passager | Deux comptes ou deux entités séparées : doublons et changement de compte |
 | Les villes sont une table, avec latitude et longitude | Recherche fiable (pas de fautes de saisie) et aucun appel à Nominatim pour les données de démonstration | Ville saisie en texte libre |
 | Un véhicule appartient à un utilisateur ; `seats` compte les places passagers (1 à 8) | Un conducteur peut avoir plusieurs véhicules | Véhicule intégré au profil |
+
+## 30/11/2026 — Modèle de données (partie 2 : trajets)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Un trajet a des arrêts ordonnés, et un tronçon entre deux arrêts consécutifs | Les places se comptent tronçon par tronçon | Un seul compteur par trajet : faux dès qu'un passager fait une portion |
+| Les tronçons sont créés par `Trip::addStop()` | N arrêts donnent toujours N − 1 tronçons | Saisie séparée des tronçons : incohérences possibles |
+| Prix par tronçon, en centimes (entier) | Pas d'erreur d'arrondi | Nombre à virgule ; prix unique pour tout le trajet |
+| Contrainte `CHECK` sur `trip_leg` | La base refuse la surréservation même si le code a un bogue | Contrôle uniquement en PHP |
+| Une ville apparaît une seule fois par trajet, avec des horaires strictement croissants | Recherche départ / arrivée sans ambiguïté | Aller-retour dans un même trajet |
+
+### Questions à trancher
+
+**Une place libérée à une étape intermédiaire peut-elle être revendue pour la suite du trajet ?**
+Oui. Chaque tronçon a son propre compteur : un passager qui descend à Marrakech n'occupe aucune place entre Marrakech et Casablanca.
+
+**Comment se calcule le prix d'une portion de trajet ?**
+C'est la somme des prix des tronçons parcourus.
