@@ -40,3 +40,20 @@ Oui. Chaque tronçon a son propre compteur : un passager qui descend à Marrakec
 
 **Comment se calcule le prix d'une portion de trajet ?**
 C'est la somme des prix des tronçons parcourus.
+
+## 30/11/2026 — Modèle de données (partie 3 : réservations et avis)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Une réservation va d'un arrêt à un autre du même trajet | C'est ce que choisit le passager ; les tronçons occupés s'en déduisent | Une ligne par tronçon réservé : information répétée |
+| Le prix unitaire est copié dans la réservation | Un changement de prix ne touche pas ce qui est déjà réservé | Recalculer le prix à chaque affichage |
+| La disponibilité sera vérifiée par une mise à jour atomique en base | Seule méthode fiable quand deux personnes réservent en même temps | Lire puis écrire en PHP : surréservation possible |
+| Les règles de réservation et d'avis sont dans les constructeurs | Un objet invalide ne peut pas exister, et les règles se testent sans base | Contrôles dans les contrôleurs |
+
+### Questions à trancher
+
+**Un passager peut-il réserver plusieurs places en une fois ?**
+Oui, dans la limite des places libres sur chacun des tronçons parcourus.
+
+**Qui note qui, et quand ?**
+Le passager note le conducteur et le conducteur note le passager, une fois par réservation, après un trajet effectué. Une réservation annulée ne permet pas de noter.
