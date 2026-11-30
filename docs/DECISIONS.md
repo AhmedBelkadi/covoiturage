@@ -67,3 +67,18 @@ Le passager note le conducteur et le conducteur note le passager, une fois par r
 | Mise à jour conditionnelle des tronçons, puis contrôle du nombre de lignes modifiées | Un seul tronçon complet annule toute la réservation | Lire les places puis les écrire : surréservation possible |
 | Aucune réservation après l'heure prévue à l'arrêt de montée | On ne réserve pas un départ passé | Fermer seulement quand le trajet est marqué terminé |
 | Test avec 8 processus PHP simultanés sur la dernière place | Prouve le comportement avec de vraies connexions MySQL concurrentes | Test simulé dans un seul processus |
+
+## 30/11/2026 — Annulations (niveau 2)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Passager : 100 % jusqu'à 24 h avant, 50 % jusqu'à 2 h avant, 0 % ensuite ; plus d'annulation après l'heure de départ | Laisse au conducteur le temps de retrouver un passager | Toujours ou jamais rembourser |
+| Les délais partent de l'heure à l'arrêt de montée | C'est le départ réel du passager | Heure de départ du trajet |
+| Conducteur : annulation possible avant le départ, tous les passagers remboursés à 100 % | Le passager n'y est pour rien | Remboursement partiel |
+| Montant remboursé enregistré dans `refund_cents` (paiement simulé) | Trace de ce qui a été rendu | Le recalculer plus tard |
+| Même verrou sur le trajet que pour la réservation, et réservation relue sous ce verrou | Les places ne peuvent pas être libérées deux fois | Se fier à l'état chargé avant |
+
+### Questions à trancher
+
+**Que se passe-t-il quand le conducteur modifie un horaire ou supprime une étape après des réservations ?**
+Les arrêts et les horaires ne sont pas modifiables après publication. Pour changer son trajet, le conducteur l'annule (passagers remboursés à 100 %) puis en publie un nouveau. Une réservation ne change donc jamais à l'insu du passager.

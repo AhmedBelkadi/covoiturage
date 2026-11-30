@@ -49,6 +49,9 @@ erDiagram
         int seats
         int unit_price_cents
         string status
+        datetime cancelled_at
+        string cancelled_by
+        int refund_cents
     }
     REVIEW {
         int rating
@@ -74,3 +77,6 @@ erDiagram
 | Réservation dans le bon sens, pas par le conducteur | Constructeur de `Booking` |
 | Avis après un trajet effectué, entre les deux participants | Constructeur de `Review` |
 | Jamais plus de places prises qu'offertes | Contrainte `CHECK` sur `trip_leg` |
+| Réservations simultanées | `BookingService` : verrou et mise à jour conditionnelle |
+| Remboursements et délais d'annulation | `Booking::cancel()` |
+| Places libérées une seule fois | `CancellationService` : même verrou que la réservation |
