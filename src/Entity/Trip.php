@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Entity;
+
+use App\Enum\TripStatus;
+use App\Repository\TripRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: TripRepository::class)]
+#[ORM\Index(name: 'idx_trip_status', fields: ['status'])]
+class Trip
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private User $driver;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private Vehicle $vehicle;
+
+    #[ORM\Column(type: Types::SMALLINT)]
+    private int $seatsOffered;
+
+    #[ORM\Column(length: 20, enumType: TripStatus::class)]
+    private TripStatus $status = TripStatus::Published;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
+    /** @var Collection<int, TripStop> */
+    #[ORM\OneToMany(targetEntity: TripStop::class, mappedBy: 'trip', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['position' => 'ASC'])]
+    private Collection $stops;
+
+    /** @var Collection<int, TripLeg> */
+    #[ORM\OneToMany(targetEntity: TripLeg::class, mappedBy: 'trip', cascade: ['persist'], orphanRemoval: true)]
+    #[ORM\OrderBy(['position' => 'ASC'])]
+    private Collection $legs;
+
+    public function __construct(User $driver, Vehicle $vehicle, int $seatsOffered)
+    {
+        if ($vehicle->getOwner() !== $driver) {
+            throw new \DomainException('Le véhicule doit appartenir au conducteur.');
+        }
+
+        if ($seatsOffered < 1 || $seatsOffered > $vehicle->getSeats()) {
+            throw new \DomainException('Le nombre de places doit être compris entre 1 et la capacité du véhicule.');
+        }
+
+        $this->driver = $driver;
+        $this->vehicle = $vehicle;
+        $this->seatsOffered = $seatsOffered;
+        $this->createdAt = new \DateTimeImmutable();
+        $this->stops = new ArrayCollection();
+        $this->legs = new ArrayCollection();
+    }
+
+    /**
+     * Appends a stop. From the second stop on, this also creates the leg leading to it,
+     * so a trip with N stops always has N - 1 legs.
+     */
+    public function addStop(City $city, \DateTimeImmutable $scheduledAt, ?int $priceFromPreviousCents = null): TripStop
+    {
+        $previous = $this->stops->last() ?: null;
+
+        if (null === $previous && null !== $priceFromPreviousCents) {
+            throw new \DomainException('Le premier arrêt n\'a pas de prix.');
+        }
+
+        if (null !== $previous) {
+            if (null === $priceFromPreviousCents || $priceFromPreviousCents < 0) {
+                throw new \DomainException('Chaque tronçon doit avoir un prix positif ou nul.');
+            }
+
+            if ($scheduledAt <= $previous->getScheduledAt()) {
+                throw new \DomainException('Chaque arrêt doit être plus tard que le précédent.');
+            }
+
+            foreach ($this->stops as $stop) {
+                if ($stop->getCity() === $city) {
+                    throw new \DomainException('Une ville ne peut apparaître qu\'une fois dans un trajet.');
+                }
+            }
+        }
+
+        $stop = new TripStop($this, $city, $this->stops->count(), $scheduledAt);
+        $this->stops->add($stop);
+
+        if (null !== $previous) {
+            $this->legs->add(new TripLeg($this, $previous->getPosition(), $priceFromPreviousCents, $this->seatsOffered));
+        }
+
+        return $stop;
+    }
+
+    public function __toString(): string
+    {
+        $first = $this->stops->first();
+        $last = $this->stops->last();
+
+        if (!$first || !$last) {
+            return 'Trajet sans arrêt';
+        }
+
+        return sprintf('%s → %s (%s)', $first->getCity(), $last->getCity(), $first->getScheduledAt()->format('d/m/Y H:i'));
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getDriver(): User
+    {
+        return $this->driver;
+    }
+
+    public function getVehicle(): Vehicle
+    {
+        return $this->vehicle;
+    }
+
+    public function getSeatsOffered(): int
+    {
+        return $this->seatsOffered;
+    }
+
+    public function getStatus(): TripStatus
+    {
+        return $this->status;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    /** @return Collection<int, TripStop> */
+    public function getStops(): Collection
+    {
+        return $this->stops;
+    }
+
+    /** @return Collection<int, TripLeg> */
+    public function getLegs(): Collection
+    {
+        return $this->legs;
+    }
+}
