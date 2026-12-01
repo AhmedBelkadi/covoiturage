@@ -147,6 +147,18 @@ class Trip
         return TripStatus::Published === $this->status && $from->getScheduledAt() > $now;
     }
 
+    public function canBeCompleted(\DateTimeImmutable $now): bool
+    {
+        return TripStatus::Published === $this->status
+            && $this->stops->count() >= 2
+            && $this->stops->last()->getScheduledAt() <= $now;
+    }
+
+    public function isCancellable(\DateTimeImmutable $now): bool
+    {
+        return TripStatus::Published === $this->status && $this->getDepartureAt() > $now;
+    }
+
     /**
      * A published trip is completed once its last stop is in the past.
      */
@@ -156,7 +168,7 @@ class Trip
             throw new \DomainException('Seul un trajet publié peut être terminé.');
         }
 
-        if ($this->stops->count() < 2 || $this->stops->last()->getScheduledAt() > $now) {
+        if (!$this->canBeCompleted($now)) {
             throw new \DomainException('Le trajet n\'est pas encore arrivé à destination.');
         }
 

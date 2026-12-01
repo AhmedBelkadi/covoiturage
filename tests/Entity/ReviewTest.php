@@ -6,6 +6,7 @@ use App\Entity\Booking;
 use App\Entity\Review;
 use App\Entity\Trip;
 use App\Entity\User;
+use App\Rating\RatingSummary;
 use PHPUnit\Framework\TestCase;
 
 final class ReviewTest extends TestCase
@@ -48,6 +49,20 @@ final class ReviewTest extends TestCase
 
         self::assertSame($this->driver, $fromPassenger->getTarget());
         self::assertSame($this->passenger, $fromDriver->getTarget());
+    }
+
+    public function testRatingsAreAveraged(): void
+    {
+        $this->trip->complete(new \DateTimeImmutable('2026-12-06'));
+
+        $summary = RatingSummary::of([
+            new Review($this->booking, $this->passenger, 5),
+            new Review($this->booking, $this->driver, 4),
+        ]);
+
+        self::assertSame(2, $summary->count);
+        self::assertSame(4.5, $summary->average);
+        self::assertNull(RatingSummary::of([])->average);
     }
 
     public function testStrangerCannotReview(): void

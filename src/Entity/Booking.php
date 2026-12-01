@@ -124,6 +124,12 @@ class Booking
         $this->cancelledAt = $now;
     }
 
+    /** Reviews are open once the trip is done, for bookings that were not cancelled. */
+    public function isReviewable(): bool
+    {
+        return BookingStatus::Confirmed === $this->status && TripStatus::Completed === $this->trip->getStatus();
+    }
+
     /** A booking can be cancelled while it is confirmed and boarding time is still ahead. */
     public function isCancellable(\DateTimeImmutable $now): bool
     {

@@ -43,6 +43,18 @@ final class TripTest extends TestCase
         self::assertNull($trip->findStop($this->city('Rabat')));
     }
 
+    public function testATripIsCancelledBeforeItLeavesAndCompletedAfterItArrives(): void
+    {
+        $trip = new Trip($this->driver, $this->vehicle, 3);
+        $trip->addStop($this->city('Agadir'), $this->at('08:00'));
+        $trip->addStop($this->city('Marrakech'), $this->at('11:00'), 8000);
+
+        self::assertTrue($trip->isCancellable($this->at('07:59')));
+        self::assertFalse($trip->isCancellable($this->at('08:00')));
+        self::assertFalse($trip->canBeCompleted($this->at('10:59')));
+        self::assertTrue($trip->canBeCompleted($this->at('11:00')));
+    }
+
     public function testDriverCannotUseSomeoneElsesVehicle(): void
     {
         $this->expectException(\DomainException::class);
