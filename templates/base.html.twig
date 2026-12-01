@@ -13,17 +13,27 @@
         <header>
             <a class="brand" href="{{ path('app_home') }}">Covoiturage régional</a>
             <nav>
+                <a href="{{ path('app_home') }}">Rechercher</a>
                 {% if app.user %}
+                    <a href="{{ path('app_booking_index') }}">Mes réservations</a>
                     {# data-turbo="false": these links need a full page load #}
                     {% if is_granted('ROLE_ADMIN') %}
                         <a href="{{ path('admin') }}" data-turbo="false">Administration</a>
                     {% endif %}
                     <a href="{{ logout_path() }}" data-turbo="false">Déconnexion</a>
                 {% else %}
+                    <a href="{{ path('app_register') }}">Inscription</a>
                     <a href="{{ path('app_login') }}">Connexion</a>
                 {% endif %}
             </nav>
         </header>
-        <main>{% block body %}{% endblock %}</main>
+        <main>
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <p class="flash flash-{{ type }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>

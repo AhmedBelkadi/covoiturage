@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes réservations{% endblock %}
+
+{% block body %}
+    <h1>Mes réservations</h1>
+
+    <h2>À venir</h2>
+    <p class="muted">Annulation : remboursement total jusqu'à 24 h avant le départ, moitié jusqu'à 2 h avant, aucun ensuite.</p>
+    {% for booking in upcoming %}
+        <article class="item">
+            <div>
+                <strong><a href="{{ path('app_trip_show', {id: booking.trip.id, from: booking.fromStop.position, to: booking.toStop.position}) }}">{{ booking.segment }}</a></strong>
+                <div class="muted">
+                    {{ booking.fromStop.scheduledAt|date('d/m/Y à H:i') }} ·
+                    {{ booking.seats }} place{{ booking.seats > 1 ? 's' }} · {{ booking.totalPriceCents|dh }} ·
+                    Conducteur : {{ booking.trip.driver }}{% if booking.trip.driver.phone %} ({{ booking.trip.driver.phone }}){% endif %}
+                </div>
+            </div>
+            <form method="post" action="{{ path('app_booking_cancel', {id: booking.id}) }}" data-turbo-confirm="Annuler cette réservation ?">
+                <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
+                <button type="submit">Annuler ({{ booking.passengerRefundCents(now)|dh }} remboursés)</button>
+            </form>
+        </article>
+    {% else %}
+        <p>Aucune réservation à venir. <a href="{{ path('app_home') }}">Rechercher un trajet</a></p>
+    {% endfor %}
+
+    <h2>Historique</h2>
+    {% for booking in history %}
+        <article class="item">
+            <div>
+                <strong>{{ booking.segment }}</strong>
+                <div class="muted">
+                    {{ booking.fromStop.scheduledAt|date('d/m/Y à H:i') }} ·
+                    {{ booking.seats }} place{{ booking.seats > 1 ? 's' }} · {{ booking.totalPriceCents|dh }}
+                </div>
+            </div>
+            <div>
+                {% if booking.status.value == 'cancelled' %}
+                    Annulée {{ booking.cancelledBy.value == 'driver' ? 'par le conducteur' : 'par vous' }} · {{ booking.refundCents|dh }} remboursés
+                {% elseif booking.trip.status.value == 'completed' %}
+                    Trajet effectué
+                {% else %}
+                    Départ passé
+                {% endif %}
+            </div>
+        </article>
+    {% else %}
+        <p>Rien pour le moment.</p>
+    {% endfor %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trajets{% endblock %}
+
+{% block body %}
+    <h1>Rechercher un trajet</h1>
+
+    {{ include('trip/_search_form.html.twig') }}
+
+    {% if trips is not null %}
+        <h2>{{ search.from }} → {{ search.to }}, le {{ search.date|date('d/m/Y') }}</h2>
+
+        {% for trip in trips %}
+            {% set departure = trip.findStop(search.from) %}
+            {% set arrival = trip.findStop(search.to) %}
+            {% set available = trip.seatsAvailableBetween(departure, arrival) %}
+            <article class="item">
+                <div>
+                    <strong>{{ departure.scheduledAt|date('H:i') }} {{ departure.city }} → {{ arrival.scheduledAt|date('H:i') }} {{ arrival.city }}</strong>
+                    <div class="muted">
+                        Conducteur : {{ trip.driver.firstName }} ·
+                        {% if available > 0 %}{{ available }} place{{ available > 1 ? 's' }} restante{{ available > 1 ? 's' }}{% else %}Complet{% endif %}
+                    </div>
+                </div>
+                <div>
+                    <strong>{{ trip.priceCentsBetween(departure, arrival)|dh }}</strong>
+                    <a href="{{ path('app_trip_show', {id: trip.id, from: departure.position, to: arrival.position}) }}">Voir le trajet</a>
+                </div>
+            </article>
+        {% else %}
+            <p>Aucun trajet ce jour-là. Essayez une autre date.</p>
+        {% endfor %}
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{{ form_start(form, {attr: {class: 'search'}}) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.from) }}
+    {{ form_row(form.to) }}
+    {{ form_row(form.date) }}
+    <button type="submit">Rechercher</button>
+{{ form_end(form) }}

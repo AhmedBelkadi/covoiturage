@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ departure.city }} → {{ arrival.city }}{% endblock %}
+
+{% block body %}
+    <h1>{{ departure.city }} → {{ arrival.city }}</h1>
+    <p>
+        Le {{ departure.scheduledAt|date('d/m/Y à H:i') }} ·
+        Conducteur : {{ trip.driver.firstName }} ·
+        Véhicule : {{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %} ({{ trip.vehicle.color }}){% endif %}
+    </p>
+
+    <h2>Itinéraire</h2>
+    <ol class="stops">
+        {% for stop in trip.stops %}
+            <li{% if stop.position >= departure.position and stop.position <= arrival.position %} class="travelled"{% endif %}>
+                {{ stop.scheduledAt|date('d/m H:i') }} · {{ stop.city }}
+            </li>
+        {% endfor %}
+    </ol>
+
+    <div class="card">
+        <p><strong>{{ price|dh }}</strong> par place</p>
+
+        {% if not open %}
+            <p>La réservation est fermée pour ce trajet.</p>
+        {% elseif is_driver %}
+            <p>C'est votre trajet.</p>
+        {% elseif existing %}
+            <p>Vous avez déjà réservé : {{ existing.segment }}. <a href="{{ path('app_booking_index') }}">Voir mes réservations</a></p>
+        {% elseif available == 0 %}
+            <p>Complet sur cette portion.</p>
+        {% else %}
+            <p>{{ available }} place{{ available > 1 ? 's' }} disponible{{ available > 1 ? 's' }}</p>
+            {% if app.user %}
+                {{ form_start(form) }}
+                    {{ form_row(form.seats) }}
+                    <p class="muted">Total : prix par place × nombre de places. Le paiement est simulé.</p>
+                    <button type="submit">Réserver</button>
+                {{ form_end(form) }}
+            {% else %}
+                <p><a href="{{ path('app_trip_book', {id: trip.id, from: departure.position, to: arrival.position}) }}">Connectez-vous pour réserver</a></p>
+            {% endif %}
+        {% endif %}
+    </div>
+{% endblock %}
