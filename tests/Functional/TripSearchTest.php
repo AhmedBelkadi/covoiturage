@@ -20,6 +20,7 @@ class TripSearchTest extends DemoDataWebTestCase
         self::assertCount(1, $this->client->getCrawler()->filter('.item'));
         self::assertSelectorTextContains('.item', 'Karim');
         self::assertSelectorTextContains('.item', '90 DH');
+        self::assertSelectorTextContains('.item', '4,5/5');
         // 3 seats, 2 of them taken between Marrakech and Casablanca.
         self::assertSelectorTextContains('.item', '1 place restante');
     }
