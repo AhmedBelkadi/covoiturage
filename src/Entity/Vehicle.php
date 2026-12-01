@@ -63,7 +63,7 @@ class Vehicle
         return $this->owner;
     }
 
-    public function setOwner(User $owner): static
+    public function setOwner(?User $owner): static
     {
         $this->owner = $owner;
 
@@ -75,7 +75,7 @@ class Vehicle
         return $this->brand;
     }
 
-    public function setBrand(string $brand): static
+    public function setBrand(?string $brand): static
     {
         $this->brand = $brand;
 
@@ -87,7 +87,7 @@ class Vehicle
         return $this->model;
     }
 
-    public function setModel(string $model): static
+    public function setModel(?string $model): static
     {
         $this->model = $model;
 
@@ -111,7 +111,7 @@ class Vehicle
         return $this->plateNumber;
     }
 
-    public function setPlateNumber(string $plateNumber): static
+    public function setPlateNumber(?string $plateNumber): static
     {
         $this->plateNumber = $plateNumber;
 
@@ -123,7 +123,7 @@ class Vehicle
         return $this->seats;
     }
 
-    public function setSeats(int $seats): static
+    public function setSeats(?int $seats): static
     {
         $this->seats = $seats;
 

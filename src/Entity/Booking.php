@@ -150,9 +150,15 @@ class Booking
         return $this->refundCents;
     }
 
+    /** The part of the trip that was booked. */
+    public function getSegment(): string
+    {
+        return sprintf('%s → %s', $this->fromStop->getCity(), $this->toStop->getCity());
+    }
+
     public function __toString(): string
     {
-        return sprintf('%s : %s → %s', $this->passenger, $this->fromStop->getCity(), $this->toStop->getCity());
+        return sprintf('%s : %s', $this->passenger, $this->getSegment());
     }
 
     public function getId(): ?int

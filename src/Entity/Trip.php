@@ -151,6 +151,54 @@ class Trip
         $this->status = TripStatus::Cancelled;
     }
 
+    /** Every city of the route, in order. */
+    public function getItinerary(): string
+    {
+        $cities = [];
+
+        foreach ($this->stops as $stop) {
+            $cities[] = (string) $stop->getCity();
+        }
+
+        return implode(' → ', $cities);
+    }
+
+    public function getDepartureAt(): ?\DateTimeImmutable
+    {
+        $first = $this->stops->first();
+
+        return $first ? $first->getScheduledAt() : null;
+    }
+
+    /** @return list<string> one readable line per leg, for the back-office */
+    public function getLegSummaries(): array
+    {
+        $stops = [];
+
+        foreach ($this->stops as $stop) {
+            $stops[] = $stop;
+        }
+
+        $lines = [];
+
+        foreach ($this->legs as $leg) {
+            $from = $stops[$leg->getPosition()];
+            $to = $stops[$leg->getPosition() + 1];
+            $lines[] = sprintf(
+                '%s %s → %s %s : %s MAD, places prises %d/%d',
+                $from->getCity(),
+                $from->getScheduledAt()->format('H:i'),
+                $to->getCity(),
+                $to->getScheduledAt()->format('H:i'),
+                number_format($leg->getPriceCents() / 100, 2, ',', ' '),
+                $leg->getSeatsTaken(),
+                $leg->getSeatsOffered(),
+            );
+        }
+
+        return $lines;
+    }
+
     public function __toString(): string
     {
         $first = $this->stops->first();
