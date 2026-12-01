@@ -14,7 +14,7 @@
                 <div class="muted">
                     {{ booking.fromStop.scheduledAt|date('d/m/Y à H:i') }} ·
                     {{ booking.seats }} place{{ booking.seats > 1 ? 's' }} · {{ booking.totalPriceCents|dh }} ·
-                    Conducteur : {{ booking.trip.driver }}{% if booking.trip.driver.phone %} ({{ booking.trip.driver.phone }}){% endif %}
+                    Conducteur : <a href="{{ path('app_profile', {id: booking.trip.driver.id}) }}">{{ booking.trip.driver }}</a>{% if booking.trip.driver.phone %} ({{ booking.trip.driver.phone }}){% endif %}
                 </div>
             </div>
             <form method="post" action="{{ path('app_booking_cancel', {id: booking.id}) }}" data-turbo-confirm="Annuler cette réservation ?">
@@ -43,6 +43,19 @@
                     Trajet effectué
                 {% else %}
                     Départ passé
+                {% endif %}
+
+                {% if booking.status.value == 'confirmed' and booking.trip.canBeCompleted(now) %}
+                    <form method="post" action="{{ path('app_trip_complete', {id: booking.trip.id}) }}">
+                        <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
+                        <button type="submit">Confirmer le trajet effectué</button>
+                    </form>
+                {% elseif booking.isReviewable %}
+                    {% if reviews[booking.id] is defined %}
+                        <span>Votre note : ★ {{ reviews[booking.id].rating }}/5</span>
+                    {% else %}
+                        <a href="{{ path('app_review_new', {id: booking.id}) }}">Noter le conducteur</a>
+                    {% endif %}
                 {% endif %}
             </div>
         </article>

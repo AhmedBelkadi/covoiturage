@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Laisser un avis{% endblock %}
+
+{% block body %}
+    <h1>Noter {{ target.firstName }}</h1>
+    <p class="muted">{{ booking.segment }}, le {{ booking.fromStop.scheduledAt|date('d/m/Y') }}. Un avis ne se modifie plus après publication.</p>
+
+    {{ form_start(form, {attr: {class: 'card wide'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.rating) }}
+        {{ form_row(form.comment) }}
+        <button type="submit">Publier mon avis</button>
+    {{ form_end(form) }}
+
+    <p><a href="{{ back }}">Retour</a></p>
+{% endblock %}

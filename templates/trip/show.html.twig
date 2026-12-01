@@ -6,7 +6,8 @@
     <h1>{{ departure.city }} → {{ arrival.city }}</h1>
     <p>
         Le {{ departure.scheduledAt|date('d/m/Y à H:i') }} ·
-        Conducteur : {{ trip.driver.firstName }} ·
+        Conducteur : <a href="{{ path('app_profile', {id: trip.driver.id}) }}">{{ trip.driver.firstName }}</a>
+        ({{ include('profile/_rating.html.twig') }}) ·
         Véhicule : {{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %} ({{ trip.vehicle.color }}){% endif %}
     </p>
 
@@ -25,7 +26,7 @@
         {% if not open %}
             <p>La réservation est fermée pour ce trajet.</p>
         {% elseif is_driver %}
-            <p>C'est votre trajet.</p>
+            <p>C'est votre trajet. <a href="{{ path('app_driver_trip', {id: trip.id}) }}">Voir les passagers</a></p>
         {% elseif existing %}
             <p>Vous avez déjà réservé : {{ existing.segment }}. <a href="{{ path('app_booking_index') }}">Voir mes réservations</a></p>
         {% elseif available == 0 %}

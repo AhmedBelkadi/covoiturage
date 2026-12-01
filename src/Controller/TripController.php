@@ -7,9 +7,11 @@ use App\Entity\TripStop;
 use App\Entity\User;
 use App\Form\TripSearchType;
 use App\Repository\BookingRepository;
+use App\Repository\ReviewRepository;
 use App\Repository\TripRepository;
 use App\Search\TripSearch;
 use App\Service\BookingService;
+use App\Service\TripCompletionService;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -26,7 +28,7 @@ class TripController extends AbstractController
     private const SEGMENT = ['id' => '\d+', 'from' => '\d+', 'to' => '\d+'];
 
     #[Route('/trajets', name: 'app_trip_search', methods: ['GET'])]
-    public function search(Request $request, TripRepository $trips): Response
+    public function search(Request $request, TripRepository $trips, ReviewRepository $reviews): Response
     {
         $search = new TripSearch();
         $form = $this->createForm(TripSearchType::class, $search, ['action' => $this->generateUrl('app_trip_search')]);
@@ -42,12 +44,18 @@ class TripController extends AbstractController
             'form' => $form,
             'search' => $search,
             'trips' => $results,
+            'ratings' => $reviews->driverRatings(array_map(static fn (Trip $trip): User => $trip->getDriver(), $results ?? [])),
         ]);
     }
 
     #[Route('/trajets/{id}/{from}-{to}', name: 'app_trip_show', requirements: self::SEGMENT, methods: ['GET'])]
-    public function show(#[MapEntity(id: 'id')] Trip $trip, int $from, int $to, BookingRepository $bookings): Response
-    {
+    public function show(
+        #[MapEntity(id: 'id')] Trip $trip,
+        int $from,
+        int $to,
+        BookingRepository $bookings,
+        ReviewRepository $reviews,
+    ): Response {
         [$departure, $arrival] = $this->segment($trip, $from, $to);
         $user = $this->getUser();
 
@@ -61,7 +69,33 @@ class TripController extends AbstractController
             'is_driver' => $user === $trip->getDriver(),
             'existing' => $user instanceof User ? $bookings->findOverlapping($user, $departure, $arrival) : null,
             'form' => $this->bookingForm($trip, $departure, $arrival),
+            'rating' => $reviews->driverRatings([$trip->getDriver()])[$trip->getDriver()->getId()] ?? null,
         ]);
+    }
+
+    /** "The trip took place": confirmed by the driver or by a passenger, which opens the reviews. */
+    #[Route('/trajets/{id}/effectue', name: 'app_trip_complete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function complete(
+        #[MapEntity(id: 'id')] Trip $trip,
+        #[CurrentUser] User $user,
+        Request $request,
+        TripCompletionService $completion,
+    ): Response {
+        if (!$this->isCsrfTokenValid('submit', $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Jeton de sécurité invalide.');
+        }
+
+        try {
+            $completion->complete($trip, $user);
+            $this->addFlash('success', 'Trajet effectué : vous pouvez maintenant laisser un avis.');
+        } catch (\DomainException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+        }
+
+        return $user === $trip->getDriver()
+            ? $this->redirectToRoute('app_driver_trip', ['id' => $trip->getId()])
+            : $this->redirectToRoute('app_booking_index');
     }
 
     /**

@@ -19,6 +19,7 @@
                     <strong>{{ departure.scheduledAt|date('H:i') }} {{ departure.city }} → {{ arrival.scheduledAt|date('H:i') }} {{ arrival.city }}</strong>
                     <div class="muted">
                         Conducteur : {{ trip.driver.firstName }} ·
+                        {{ include('profile/_rating.html.twig', {rating: ratings[trip.driver.id] ?? null}) }} ·
                         {% if available > 0 %}{{ available }} place{{ available > 1 ? 's' }} restante{{ available > 1 ? 's' }}{% else %}Complet{% endif %}
                     </div>
                 </div>

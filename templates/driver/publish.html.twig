@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publier un trajet{% endblock %}
+
+{% block body %}
+    <h1>Publier un trajet</h1>
+    <p class="muted">Les villes et les horaires ne se modifient plus après publication : pour les changer, annulez le trajet et publiez-en un autre.</p>
+
+    {{ form_start(form, {attr: {class: 'card wide'}}) }}
+        {{ form_errors(form) }}
+        {{ form_row(form.vehicle) }}
+        {{ form_row(form.seats) }}
+
+        <fieldset>
+            <legend>Départ</legend>
+            {{ form_widget(form.departure) }}
+        </fieldset>
+
+        {% for stop in form.via %}
+            <fieldset>
+                <legend>Étape {{ loop.index }} (facultative)</legend>
+                {{ form_widget(stop) }}
+            </fieldset>
+        {% endfor %}
+
+        <fieldset>
+            <legend>Arrivée</legend>
+            {{ form_widget(form.arrival) }}
+        </fieldset>
+
+        <button type="submit">Publier le trajet</button>
+    {{ form_end(form) }}
+{% endblock %}

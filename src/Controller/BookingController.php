@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Booking;
 use App\Entity\User;
 use App\Repository\BookingRepository;
+use App\Repository\ReviewRepository;
 use App\Service\CancellationService;
 use App\Twig\PriceExtension;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class BookingController extends AbstractController
 {
     #[Route('/mes-reservations', name: 'app_booking_index', methods: ['GET'])]
-    public function index(#[CurrentUser] User $user, BookingRepository $bookings): Response
+    public function index(#[CurrentUser] User $user, BookingRepository $bookings, ReviewRepository $reviews): Response
     {
         $now = new \DateTimeImmutable();
         $upcoming = [];
@@ -38,6 +39,7 @@ class BookingController extends AbstractController
             'upcoming' => $upcoming,
             'history' => $history,
             'now' => $now,
+            'reviews' => $reviews->findByAuthorKeyedByBooking($user),
         ]);
     }
 

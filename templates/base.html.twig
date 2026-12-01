@@ -16,6 +16,8 @@
                 <a href="{{ path('app_home') }}">Rechercher</a>
                 {% if app.user %}
                     <a href="{{ path('app_booking_index') }}">Mes réservations</a>
+                    <a href="{{ path('app_driver_trips') }}">Espace conducteur</a>
+                    <a href="{{ path('app_profile', {id: app.user.id}) }}">Mon profil</a>
                     {# data-turbo="false": these links need a full page load #}
                     {% if is_granted('ROLE_ADMIN') %}
                         <a href="{{ path('admin') }}" data-turbo="false">Administration</a>
