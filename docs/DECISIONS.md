@@ -117,3 +117,24 @@ Les arrêts et les horaires ne sont pas modifiables après publication. Pour cha
 ### Limite connue
 Pour ajouter des places sur une portion déjà réservée, il faut annuler puis réserver à nouveau, avec le barème d'annulation en vigueur.
 
+## 01/12/2026 — Espace conducteur, profils et avis (niveau 3)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Formulaire de publication à cinq lignes : départ, trois étapes facultatives, arrivée | Fonctionne sans JavaScript et couvre les trajets régionaux | Liste dynamique d'étapes, plus longue à fiabiliser |
+| Le départ doit être dans le futur ; les autres règles du trajet restent dans l'entité `Trip` | Une seule source de vérité ; les données de démonstration peuvent créer des trajets passés | Dupliquer les règles dans le formulaire |
+| Un conducteur ne voit et ne gère que ses trajets ; sinon « introuvable » (404) | Les passagers et leurs téléphones ne sont pas exposés | Réponse 403 |
+| Après l'heure d'arrivée, le conducteur **ou un passager confirmé** déclare le trajet effectué | Un conducteur qui oublie, ou qui craint une mauvaise note, ne bloque pas les avis | Conducteur seul ; tâche planifiée (un composant de plus à installer) |
+| Avis publiés immédiatement, non modifiables ; l'administrateur peut les supprimer | Simple et prévisible | Avis masqués jusqu'à ce que les deux aient noté |
+| Profil public : prénom, notes séparées comme conducteur et comme passager, avis reçus | Choisir un conducteur sans exposer d'e-mail ni de téléphone | Une seule moyenne mélangeant les deux rôles |
+| La note affichée à côté d'un conducteur ne compte que ses trajets au volant | Un bon passager n'est pas forcément un bon conducteur | Moyenne globale |
+
+### Questions à trancher (complément)
+
+**Qui note qui, et quand ?**
+Une fois le trajet déclaré effectué : le passager note le conducteur depuis « Mes réservations », le conducteur note chaque passager depuis son trajet. Un seul avis par personne et par réservation (contrainte unique en base).
+
+### Limites connues
+- Un trajet que personne ne confirme reste « publié » et n'ouvre pas les avis.
+- Rien n'empêche un conducteur de publier deux trajets aux mêmes heures.
+
