@@ -82,3 +82,11 @@ Le passager note le conducteur et le conducteur note le passager, une fois par r
 
 **Que se passe-t-il quand le conducteur modifie un horaire ou supprime une étape après des réservations ?**
 Les arrêts et les horaires ne sont pas modifiables après publication. Pour changer son trajet, le conducteur l'annule (passagers remboursés à 100 %) puis en publie un nouveau. Une réservation ne change donc jamais à l'insu du passager.
+
+## 30/11/2026 — Données de démonstration
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Dates relatives au jour du chargement | La démonstration contient toujours des trajets à venir et passés | Dates fixes, vite périmées |
+| Réservations et annulations créées par les services de l'application | Les compteurs de places restent cohérents | Écrire `seats_taken` à la main |
+| Coordonnées des villes écrites dans les données | Aucun appel à Nominatim au chargement | Géocoder à chaque installation |
