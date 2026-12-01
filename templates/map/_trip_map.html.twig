@@ -1,0 +1,16 @@
+{% if trip_map %}
+    <div class="map"
+         data-controller="map"
+         data-map-tile-url-value="{{ trip_map.tileUrl }}"
+         data-map-stops-value="{{ trip_map.stops|json_encode }}"
+         data-map-line-value="{{ trip_map.line|json_encode }}"></div>
+    <p class="muted">
+        {% if trip_map.distanceKm is null %}
+            Itinéraire routier indisponible : les arrêts sont reliés par des lignes droites.
+        {% else %}
+            Distance par la route : {{ trip_map.distanceKm }} km, calculée par <a href="https://routing.openstreetmap.de/about.html">OSRM (serveur FOSSGIS)</a>.
+        {% endif %}
+        Données © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a> ·
+        <a href="https://www.openstreetmap.org/fixthemap">Signaler une erreur sur la carte</a>
+    </p>
+{% endif %}

@@ -6,6 +6,7 @@ use App\Entity\Trip;
 use App\Entity\TripStop;
 use App\Entity\User;
 use App\Form\TripSearchType;
+use App\Geo\TripMapFactory;
 use App\Repository\BookingRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\TripRepository;
@@ -55,6 +56,7 @@ class TripController extends AbstractController
         int $to,
         BookingRepository $bookings,
         ReviewRepository $reviews,
+        TripMapFactory $maps,
     ): Response {
         [$departure, $arrival] = $this->segment($trip, $from, $to);
         $user = $this->getUser();
@@ -70,6 +72,7 @@ class TripController extends AbstractController
             'existing' => $user instanceof User ? $bookings->findOverlapping($user, $departure, $arrival) : null,
             'form' => $this->bookingForm($trip, $departure, $arrival),
             'rating' => $reviews->driverRatings([$trip->getDriver()])[$trip->getDriver()->getId()] ?? null,
+            'trip_map' => $maps->forCities($trip->getCities()),
         ]);
     }
 

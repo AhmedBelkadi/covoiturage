@@ -55,6 +55,17 @@ final class TripTest extends TestCase
         self::assertTrue($trip->canBeCompleted($this->at('11:00')));
     }
 
+    public function testTheCitiesAreListedInRouteOrder(): void
+    {
+        $agadir = $this->city('Agadir');
+        $marrakech = $this->city('Marrakech');
+        $trip = new Trip($this->driver, $this->vehicle, 3);
+        $trip->addStop($agadir, $this->at('08:00'));
+        $trip->addStop($marrakech, $this->at('11:00'), 8000);
+
+        self::assertSame([$agadir, $marrakech], $trip->getCities());
+    }
+
     public function testDriverCannotUseSomeoneElsesVehicle(): void
     {
         $this->expectException(\DomainException::class);

@@ -220,3 +220,17 @@ input[type='radio'] + label {
     align-items: center;
     gap: 1rem;
 }
+
+.map {
+    height: 22rem;
+    margin-top: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    /* Keeps the map layers below the rest of the page. */
+    isolation: isolate;
+}
+
+button.secondary {
+    color: var(--accent);
+    background: #fff;
+}

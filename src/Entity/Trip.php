@@ -193,6 +193,18 @@ class Trip
         $this->status = TripStatus::Cancelled;
     }
 
+    /** @return list<City> the cities of the route, in order */
+    public function getCities(): array
+    {
+        $cities = [];
+
+        foreach ($this->stops as $stop) {
+            $cities[] = $stop->getCity();
+        }
+
+        return $cities;
+    }
+
     /** Every city of the route, in order. */
     public function getItinerary(): string
     {
