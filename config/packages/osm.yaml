@@ -1,0 +1,26 @@
+# OpenStreetMap services (map, road distance, town search). Settings are in .env.
+parameters:
+    # Seconds between two calls to the same public service: their policies allow one per second.
+    app.osm.min_interval: 1.0
+
+framework:
+    cache:
+        pools:
+            # Answers are kept 30 days, so the same question is not asked twice.
+            cache.osm:
+                adapter: cache.app
+                default_lifetime: 2592000
+
+when@test:
+    parameters:
+        app.osm.min_interval: 0.0
+    framework:
+        cache:
+            pools:
+                cache.osm:
+                    adapter: cache.adapter.array
+        http_client:
+            # Tests never leave the machine.
+            mock_response_factory: App\Tests\Support\FakeOpenStreetMap
+    services:
+        App\Tests\Support\FakeOpenStreetMap: ~
