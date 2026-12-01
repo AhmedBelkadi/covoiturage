@@ -3,7 +3,7 @@
 /*
  * Books one seat from a separate PHP process, to reproduce simultaneous purchases.
  * Arguments: passenger id, trip id, start time (Unix timestamp with microseconds).
- * Exit code: 0 = booked, 2 = no seat left.
+ * Exit code: 0 = booked, 2 = no seat left, 3 = refused by another rule.
  */
 
 use App\Entity\Trip;
@@ -35,4 +35,6 @@ try {
     exit(0);
 } catch (NotEnoughSeatsException) {
     exit(2);
+} catch (\DomainException) {
+    exit(3);
 }

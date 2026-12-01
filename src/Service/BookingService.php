@@ -38,7 +38,7 @@ final class BookingService
         $trip = $booking->getTrip();
 
         $this->entityManager->getConnection()->transactional(
-            function (Connection $connection) use ($booking, $trip, $from, $to, $seats): void {
+            function (Connection $connection) use ($booking, $trip, $passenger, $from, $to, $seats): void {
                 // 1. Lock the trip: other bookings of this trip wait here until we are done.
                 $status = $connection->fetchOne('SELECT status FROM trip WHERE id = ? FOR UPDATE', [$trip->getId()]);
 
@@ -46,7 +46,15 @@ final class BookingService
                     throw new \DomainException('Ce trajet n\'est plus ouvert à la réservation.');
                 }
 
-                // 2. Take the seats on each leg travelled, only where enough are left.
+                // 2. One booking per passenger on any leg: protects against a double click.
+                // Read after the lock, so a booking saved just before is visible.
+                $repository = $this->entityManager->getRepository(Booking::class);
+
+                if (null !== $repository->findOverlapping($passenger, $from, $to)) {
+                    throw new \DomainException('Vous avez déjà une réservation sur cette partie du trajet.');
+                }
+
+                // 3. Take the seats on each leg travelled, only where enough are left.
                 $updatedLegs = $connection->executeStatement(
                     'UPDATE trip_leg
                         SET seats_taken = seats_taken + :added
@@ -70,7 +78,7 @@ final class BookingService
                     ],
                 );
 
-                // 3. All or nothing: one full leg rolls back the whole transaction.
+                // 4. All or nothing: one full leg rolls back the whole transaction.
                 if ((int) $updatedLegs !== $to->getPosition() - $from->getPosition()) {
                     throw new NotEnoughSeatsException();
                 }

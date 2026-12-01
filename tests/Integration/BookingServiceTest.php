@@ -2,6 +2,8 @@
 
 namespace App\Tests\Integration;
 
+use App\Entity\Trip;
+use App\Entity\User;
 use App\Exception\NotEnoughSeatsException;
 use App\Service\BookingService;
 use Symfony\Component\Process\Process;
@@ -75,6 +77,64 @@ final class BookingServiceTest extends DatabaseTestCase
             $passengers[] = $this->createUser('passenger'.$i);
         }
 
+        [$exitCodes, $output] = $this->bookAtTheSameInstant($trip, $passengers);
+
+        self::assertSame([0, 2, 2, 2, 2, 2, 2, 2], $exitCodes, $output);
+        self::assertSame([1, 1], $this->seatsTaken($trip));
+        self::assertSame(1, $this->countBookings());
+    }
+
+    public function testAPassengerCannotBookTheSamePartTwice(): void
+    {
+        $trip = $this->createTrip(seats: 3);
+        $passenger = $this->createUser('amina');
+        $this->service->book($passenger, $trip->getStops()->get(0), $trip->getStops()->get(2), 1);
+
+        try {
+            $this->service->book($passenger, $trip->getStops()->get(1), $trip->getStops()->get(2), 1);
+            self::fail('The overlapping booking should have been refused.');
+        } catch (\DomainException $exception) {
+            self::assertStringContainsString('déjà une réservation', $exception->getMessage());
+        }
+
+        self::assertSame([1, 1], $this->seatsTaken($trip));
+        self::assertSame(1, $this->countBookings());
+    }
+
+    public function testAPassengerCanBookTwoSeparatePartsOfATrip(): void
+    {
+        $trip = $this->createTrip(seats: 3);
+        $passenger = $this->createUser('amina');
+
+        $this->service->book($passenger, $trip->getStops()->get(0), $trip->getStops()->get(1), 1);
+        $this->service->book($passenger, $trip->getStops()->get(1), $trip->getStops()->get(2), 2);
+
+        self::assertSame([1, 2], $this->seatsTaken($trip));
+        self::assertSame(1, $trip->seatsAvailableBetween($trip->getStops()->get(0), $trip->getStops()->get(2)));
+        self::assertSame(2, $trip->seatsAvailableBetween($trip->getStops()->get(0), $trip->getStops()->get(1)));
+    }
+
+    public function testADoubleClickCreatesOnlyOneBooking(): void
+    {
+        $trip = $this->createTrip(seats: 3);
+        $passenger = $this->createUser('amina');
+
+        [$exitCodes, $output] = $this->bookAtTheSameInstant($trip, array_fill(0, 4, $passenger));
+
+        self::assertSame([0, 3, 3, 3], $exitCodes, $output);
+        self::assertSame([1, 1], $this->seatsTaken($trip));
+        self::assertSame(1, $this->countBookings());
+    }
+
+    /**
+     * One PHP process per passenger, all booking one seat on the whole trip at once.
+     *
+     * @param list<User> $passengers
+     *
+     * @return array{list<int>, string} sorted exit codes and the output of the processes
+     */
+    private function bookAtTheSameInstant(Trip $trip, array $passengers): array
+    {
         $startAt = (string) (microtime(true) + 3);
         $processes = [];
         foreach ($passengers as $passenger) {
@@ -94,8 +154,6 @@ final class BookingServiceTest extends DatabaseTestCase
         }
         sort($exitCodes);
 
-        self::assertSame([0, 2, 2, 2, 2, 2, 2, 2], $exitCodes, $output);
-        self::assertSame([1, 1], $this->seatsTaken($trip));
-        self::assertSame(1, $this->countBookings());
+        return [$exitCodes, $output];
     }
 }

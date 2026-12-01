@@ -35,6 +35,18 @@ final class CancellationServiceTest extends DatabaseTestCase
         self::assertSame([1, 1], $this->seatsTaken($trip));
     }
 
+    public function testAPassengerCanBookAgainAfterCancelling(): void
+    {
+        $trip = $this->createTrip(seats: 3);
+        $amina = $this->createUser('amina');
+        $first = $this->bookings->book($amina, $trip->getStops()->get(0), $trip->getStops()->get(2), 1);
+        $this->cancellations->cancelByPassenger($first, $amina);
+
+        $this->bookings->book($amina, $trip->getStops()->get(0), $trip->getStops()->get(2), 2);
+
+        self::assertSame([2, 2], $this->seatsTaken($trip));
+    }
+
     public function testSeatsAreNotReleasedTwice(): void
     {
         $trip = $this->createTrip(seats: 3);
