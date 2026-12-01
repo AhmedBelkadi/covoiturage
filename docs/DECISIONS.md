@@ -90,3 +90,13 @@ Les arrêts et les horaires ne sont pas modifiables après publication. Pour cha
 | Dates relatives au jour du chargement | La démonstration contient toujours des trajets à venir et passés | Dates fixes, vite périmées |
 | Réservations et annulations créées par les services de l'application | Les compteurs de places restent cohérents | Écrire `seats_taken` à la main |
 | Coordonnées des villes écrites dans les données | Aucun appel à Nominatim au chargement | Géocoder à chaque installation |
+
+## 01/12/2026 — Connexion et back-office
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| EasyAdmin 5 (version 5.10.4 minimum, qui corrige des failles) | Back-office complet et maintenu, pour consacrer le temps aux règles métier | Écrire les écrans d'administration à la main |
+| Trajets et réservations en lecture seule | Une modification directe contournerait le décompte des places et les remboursements | CRUD complet |
+| Avis : suppression seulement | Modérer sans pouvoir réécrire la parole d'un utilisateur | Édition par l'administrateur |
+| Comptes : ni création ni suppression dans le back-office | Le mot de passe appartient à son titulaire, et trajets et réservations référencent le compte | CRUD complet |
+| Jeton CSRF de session pour les formulaires d'administration | Après la connexion, le jeton sans état attend notre JavaScript, absent de ces pages : les formulaires auraient été refusés | Désactiver la protection CSRF |
