@@ -100,3 +100,20 @@ Les arrêts et les horaires ne sont pas modifiables après publication. Pour cha
 | Avis : suppression seulement | Modérer sans pouvoir réécrire la parole d'un utilisateur | Édition par l'administrateur |
 | Comptes : ni création ni suppression dans le back-office | Le mot de passe appartient à son titulaire, et trajets et réservations référencent le compte | CRUD complet |
 | Jeton CSRF de session pour les formulaires d'administration | Après la connexion, le jeton sans état attend notre JavaScript, absent de ces pages : les formulaires auraient été refusés | Désactiver la protection CSRF |
+
+## 01/12/2026 — Inscription, recherche et réservation (niveau 3)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Inscription avec un seul formulaire, puis connexion automatique et retour à la page consultée | Réserver demande le moins d'étapes possible | Deux parcours séparés, conducteur et passager |
+| Villes choisies dans une liste ; la date est celle du passage à la ville de départ | Recherche sans faute de saisie, y compris depuis une étape intermédiaire | Texte libre ; date du début du trajet |
+| Les trajets complets restent affichés avec la mention « Complet » ; les trajets partis ou annulés sont masqués | Le passager voit que le trajet existe et que la place dépend de la portion | Tout masquer |
+| Un passager n'a pas deux réservations confirmées qui se chevauchent sur un même trajet, contrôle fait sous le verrou | Un double clic ne réserve pas deux fois ; testé avec 4 processus simultanés | Désactiver le bouton en JavaScript : contournable |
+| Deux portions séparées d'un même trajet restent réservables | Elles n'occupent pas les mêmes tronçons | Une seule réservation par trajet |
+| Le montant remboursé est affiché avant la confirmation d'annulation | La règle est connue avant d'agir | L'apprendre après coup |
+| Le véhicule public montre marque, modèle et couleur, sans immatriculation ; le conducteur est désigné par son prénom | Pas de donnée personnelle inutile sur une page ouverte à tous | Tout afficher |
+| Annuler la réservation d'un autre répond « introuvable » (404) | Les identifiants ne révèlent rien | Réponse « accès refusé » (403) |
+
+### Limite connue
+Pour ajouter des places sur une portion déjà réservée, il faut annuler puis réserver à nouveau, avec le barème d'annulation en vigueur.
+
