@@ -7,11 +7,12 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * Keeps a minimum delay between two calls to the same public service, for the whole
  * application: the lock file is shared by every PHP process of the server.
+ * It lives in the cache directory, which is separate for each environment.
  */
 final class Throttle
 {
     public function __construct(
-        #[Autowire('%kernel.project_dir%/var')]
+        #[Autowire('%kernel.cache_dir%')]
         private readonly string $directory,
         #[Autowire(param: 'app.osm.min_interval')]
         private readonly float $minInterval,
