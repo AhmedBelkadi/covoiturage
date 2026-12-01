@@ -1,0 +1,16 @@
+# Not sent to the image: local secrets, and everything that is rebuilt inside it.
+.git
+.env.local
+.env.local.php
+.env.*.local
+var
+vendor
+public/assets
+public/bundles
+assets/vendor
+.phpunit.cache
+phpunit.xml
+Dockerfile
+compose.yaml
+.dockerignore
+*.zip
