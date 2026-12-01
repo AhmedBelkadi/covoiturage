@@ -123,6 +123,12 @@ class AppFixtures extends Fixture
         $youssefPast = $this->book($youssef, $lastWeek, 0, 1, 1, $day(-9, 13));
         $omarPast = $this->book($omar, $recent, 0, 1, 1, $day(-5, 12));
 
+        // Arrived yesterday but not confirmed yet: try "trajet effectué" on it.
+        $yesterday = $this->trip($manager, $hicham, $peugeot, 3, $day(-1, 9), [
+            ['Agadir', 0, null], ['Tiznit', 90, 3500],
+        ]);
+        $this->book($nadia, $yesterday, 0, 1, 1, $day(-2, 12));
+
         $lastWeek->complete(new \DateTimeImmutable());
         $recent->complete(new \DateTimeImmutable());
 
