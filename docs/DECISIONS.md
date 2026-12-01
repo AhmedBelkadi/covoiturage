@@ -157,3 +157,18 @@ Une fois le trajet déclaré effectué : le passager note le conducteur depuis �
 - Les serveurs publics n'offrent aucune garantie : en production, héberger OSRM et Nominatim ou choisir un fournisseur.
 - Le tarif de 0,35 DH/km est une hypothèse à ajuster avec de vrais conducteurs.
 
+
+## 01/12/2026 — Installation (niveau 5)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Un conteneur PHP 8.4 avec Apache et un conteneur MySQL 8.4 | Une seule commande, deux composants à comprendre | Nginx et PHP-FPM : un conteneur de plus, sans bénéfice ici |
+| Migrations appliquées au démarrage ; données de démonstration chargées seulement si la base est vide | Aucune étape manuelle, et un redémarrage n'efface jamais rien | Recharger à chaque démarrage ; commandes à taper à la main |
+| L'application tourne en environnement `prod` ; les dépendances de développement restent dans l'image | Comportement proche du réel ; données de démonstration et tests disponibles sans installer PHP | Image de production minimale : plus petite, mais sans données ni tests |
+| Secret généré au démarrage du conteneur | Aucun secret dans le dépôt ni dans l'image | Secret écrit dans `compose.yaml` |
+| Ports ouverts sur `127.0.0.1` uniquement | Les comptes de démonstration ont un mot de passe connu | Application accessible depuis le réseau |
+| Fichiers verrou des appels OpenStreetMap placés dans le dossier de cache | Des tests lancés en `root` dans le conteneur ne créent plus de fichier fermé au serveur web | Corriger les droits à la main |
+
+### Limites connues
+- Installation pensée pour l'évaluation : pas de HTTPS, mots de passe MySQL de démonstration, dépendances de développement présentes.
+- La première construction a besoin d'internet (images Docker, paquets PHP et JavaScript).
