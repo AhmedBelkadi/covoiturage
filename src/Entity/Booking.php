@@ -116,12 +116,24 @@ class Booking
             throw new \DomainException('Impossible d\'annuler après l\'heure de départ.');
         }
 
-        $percent = CancelledBy::Driver === $by ? 100 : $this->passengerRefundPercent($now);
-
-        $this->refundCents = intdiv($this->getTotalPriceCents() * $percent, 100);
+        $this->refundCents = CancelledBy::Driver === $by
+            ? $this->getTotalPriceCents()
+            : $this->passengerRefundCents($now);
         $this->status = BookingStatus::Cancelled;
         $this->cancelledBy = $by;
         $this->cancelledAt = $now;
+    }
+
+    /** A booking can be cancelled while it is confirmed and boarding time is still ahead. */
+    public function isCancellable(\DateTimeImmutable $now): bool
+    {
+        return BookingStatus::Confirmed === $this->status && $this->fromStop->getScheduledAt() > $now;
+    }
+
+    /** What the passenger gets back by cancelling at that moment, in centimes. */
+    public function passengerRefundCents(\DateTimeImmutable $now): int
+    {
+        return intdiv($this->getTotalPriceCents() * $this->passengerRefundPercent($now), 100);
     }
 
     private function passengerRefundPercent(\DateTimeImmutable $now): int

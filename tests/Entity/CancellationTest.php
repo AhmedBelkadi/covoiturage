@@ -45,6 +45,16 @@ final class CancellationTest extends TestCase
         self::assertSame(0, $this->booking->getRefundCents());
     }
 
+    public function testTheRefundCanBeShownBeforeCancelling(): void
+    {
+        $now = new \DateTimeImmutable('2026-12-05 05:00');
+
+        self::assertTrue($this->booking->isCancellable($now));
+        self::assertSame(8500, $this->booking->passengerRefundCents($now));
+        self::assertSame(BookingStatus::Confirmed, $this->booking->getStatus());
+        self::assertFalse($this->booking->isCancellable(new \DateTimeImmutable('2026-12-05 08:00')));
+    }
+
     public function testDriverCancellationAlwaysRefundsEverything(): void
     {
         $this->booking->cancel(CancelledBy::Driver, new \DateTimeImmutable('2026-12-05 07:00'));

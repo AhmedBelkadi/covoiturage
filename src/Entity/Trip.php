@@ -117,6 +117,36 @@ class Trip
         return $total;
     }
 
+    public function findStop(City $city): ?TripStop
+    {
+        foreach ($this->stops as $stop) {
+            if ($stop->getCity() === $city) {
+                return $stop;
+            }
+        }
+
+        return null;
+    }
+
+    /** Free seats between two stops: those of the busiest leg travelled. */
+    public function seatsAvailableBetween(TripStop $from, TripStop $to): int
+    {
+        $available = $this->seatsOffered;
+
+        foreach ($this->legs as $leg) {
+            if ($leg->getPosition() >= $from->getPosition() && $leg->getPosition() < $to->getPosition()) {
+                $available = min($available, $leg->getSeatsAvailable());
+            }
+        }
+
+        return $available;
+    }
+
+    public function isOpenForBooking(TripStop $from, \DateTimeImmutable $now): bool
+    {
+        return TripStatus::Published === $this->status && $from->getScheduledAt() > $now;
+    }
+
     /**
      * A published trip is completed once its last stop is in the past.
      */

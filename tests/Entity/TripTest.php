@@ -33,6 +33,16 @@ final class TripTest extends TestCase
         self::assertSame(9000, $trip->getLegs()->last()->getPriceCents());
     }
 
+    public function testAStopIsFoundByItsCity(): void
+    {
+        $trip = new Trip($this->driver, $this->vehicle, 3);
+        $agadir = $this->city('Agadir');
+        $stop = $trip->addStop($agadir, $this->at('08:00'));
+
+        self::assertSame($stop, $trip->findStop($agadir));
+        self::assertNull($trip->findStop($this->city('Rabat')));
+    }
+
     public function testDriverCannotUseSomeoneElsesVehicle(): void
     {
         $this->expectException(\DomainException::class);
