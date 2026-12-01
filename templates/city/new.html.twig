@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une ville{% endblock %}
+
+{% block body %}
+    <h1>Ajouter une ville</h1>
+
+    {% if enabled %}
+        <p class="muted">Sa position est demandée à OpenStreetMap quand vous envoyez ce formulaire. Saisissez uniquement le nom d'une ville du Maroc.</p>
+
+        {{ form_start(form, {attr: {class: 'card'}}) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.name) }}
+            <button type="submit">Chercher et ajouter</button>
+        {{ form_end(form) }}
+
+        <p class="muted">Recherche : <a href="https://nominatim.org">Nominatim</a> · Données © <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a></p>
+    {% else %}
+        <p>Les services OpenStreetMap sont désactivés sur cette installation : demandez à l'administrateur d'ajouter la ville.</p>
+    {% endif %}
+
+    <p><a href="{{ path('app_driver_publish') }}">Publier un trajet</a></p>
+{% endblock %}
