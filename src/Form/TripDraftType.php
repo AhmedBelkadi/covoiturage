@@ -11,6 +11,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -35,12 +36,22 @@ final class TripDraftType extends AbstractType
             ->add('departure', StopDraftType::class, ['label' => false, 'with_price' => false])
             ->add('via', CollectionType::class, ['label' => false, 'entry_type' => StopDraftType::class, 'entry_options' => ['label' => false]])
             ->add('arrival', StopDraftType::class, ['label' => false]);
+
+        if ($options['with_suggestion']) {
+            // This button asks for prices: the rest of the form may still be incomplete.
+            $builder->add('suggest', SubmitType::class, [
+                'label' => 'Proposer un prix',
+                'validation_groups' => false,
+                'attr' => ['class' => 'secondary', 'formnovalidate' => 'formnovalidate'],
+            ]);
+        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults(['data_class' => TripDraft::class]);
+        $resolver->setDefaults(['data_class' => TripDraft::class, 'with_suggestion' => false]);
         $resolver->setRequired('driver');
         $resolver->setAllowedTypes('driver', User::class);
+        $resolver->setAllowedTypes('with_suggestion', 'bool');
     }
 }

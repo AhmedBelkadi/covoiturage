@@ -33,6 +33,8 @@
         {% endif %}
     </div>
 
+    {{ include('map/_trip_map.html.twig') }}
+
     <h2>Passagers</h2>
     {% for booking in bookings %}
         <article class="item">

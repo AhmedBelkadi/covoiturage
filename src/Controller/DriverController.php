@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\City;
 use App\Entity\Trip;
 use App\Entity\User;
 use App\Entity\Vehicle;
@@ -9,12 +10,15 @@ use App\Enum\BookingStatus;
 use App\Enum\TripStatus;
 use App\Form\TripDraftType;
 use App\Form\VehicleType;
+use App\Geo\TripMapFactory;
+use App\Publishing\StopDraft;
 use App\Publishing\TripDraft;
 use App\Repository\BookingRepository;
 use App\Repository\ReviewRepository;
 use App\Repository\TripRepository;
 use App\Repository\VehicleRepository;
 use App\Service\CancellationService;
+use App\Service\TripPriceSuggester;
 use App\Service\TripPublisher;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -60,6 +64,7 @@ class DriverController extends AbstractController
         #[CurrentUser] User $driver,
         BookingRepository $bookings,
         ReviewRepository $reviews,
+        TripMapFactory $maps,
     ): Response {
         $this->mustBeDriver($trip, $driver);
         $now = new \DateTimeImmutable();
@@ -70,6 +75,7 @@ class DriverController extends AbstractController
             'reviews' => $reviews->findByAuthorKeyedByBooking($driver),
             'cancellable' => $trip->isCancellable($now),
             'completable' => $trip->canBeCompleted($now),
+            'trip_map' => $maps->forCities($trip->getCities()),
         ]);
     }
 
@@ -127,6 +133,8 @@ class DriverController extends AbstractController
         Request $request,
         VehicleRepository $vehicles,
         TripPublisher $publisher,
+        TripPriceSuggester $suggester,
+        TripMapFactory $maps,
     ): Response {
         if (0 === $vehicles->count(['owner' => $driver])) {
             $this->addFlash('error', 'Ajoutez d\'abord un véhicule pour publier un trajet.');
@@ -135,21 +143,35 @@ class DriverController extends AbstractController
         }
 
         $draft = new TripDraft();
-        $form = $this->createForm(TripDraftType::class, $draft, ['driver' => $driver]);
+        $options = ['driver' => $driver, 'with_suggestion' => $maps->isEnabled()];
+        $form = $this->createForm(TripDraftType::class, $draft, $options);
         $form->handleRequest($request);
+        $suggestion = [];
+        $map = null;
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
-                $trip = $publisher->publish($driver, $draft);
-                $this->addFlash('success', 'Votre trajet est publié.');
+                if ($form->has('suggest') && $form->get('suggest')->isClicked()) {
+                    $suggestion = $suggester->fill($draft);
+                    $map = $maps->forCities(array_map(static fn (StopDraft $stop): City => $stop->city, $draft->route()));
+                    // A new form, so that the fields show the prices just written in the draft.
+                    $form = $this->createForm(TripDraftType::class, $draft, $options);
+                } else {
+                    $trip = $publisher->publish($driver, $draft);
+                    $this->addFlash('success', 'Votre trajet est publié.');
 
-                return $this->redirectToRoute('app_driver_trip', ['id' => $trip->getId()]);
+                    return $this->redirectToRoute('app_driver_trip', ['id' => $trip->getId()]);
+                }
             } catch (\DomainException $exception) {
                 $form->addError(new FormError($exception->getMessage()));
             }
         }
 
-        return $this->render('driver/publish.html.twig', ['form' => $form]);
+        return $this->render('driver/publish.html.twig', [
+            'form' => $form,
+            'suggestion' => $suggestion,
+            'trip_map' => $map,
+        ]);
     }
 
     /** Someone else's trip is reported as missing. */
