@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\City;
 use App\Entity\Trip;
+use App\Entity\User;
 use App\Enum\TripStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -17,6 +18,24 @@ class TripRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Trip::class);
+    }
+
+    /** @return list<Trip> every trip of this driver, latest departure first */
+    public function findByDriver(User $driver): array
+    {
+        $trips = $this->createQueryBuilder('trip')
+            ->addSelect('stop', 'city')
+            ->innerJoin('trip.stops', 'stop')
+            ->innerJoin('stop.city', 'city')
+            ->andWhere('trip.driver = :driver')
+            ->setParameter('driver', $driver)
+            ->orderBy('stop.position', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        usort($trips, static fn (Trip $a, Trip $b): int => $b->getDepartureAt() <=> $a->getDepartureAt());
+
+        return $trips;
     }
 
     /**

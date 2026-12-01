@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Booking;
+use App\Entity\Trip;
 use App\Entity\TripStop;
 use App\Entity\User;
 use App\Enum\BookingStatus;
@@ -38,6 +39,22 @@ class BookingRepository extends ServiceEntityRepository
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /** @return list<Booking> every booking of this trip, in boarding order */
+    public function findByTrip(Trip $trip): array
+    {
+        return $this->createQueryBuilder('booking')
+            ->addSelect('passenger', 'boarding', 'alighting')
+            ->innerJoin('booking.passenger', 'passenger')
+            ->innerJoin('booking.fromStop', 'boarding')
+            ->innerJoin('booking.toStop', 'alighting')
+            ->andWhere('booking.trip = :trip')
+            ->setParameter('trip', $trip)
+            ->orderBy('boarding.position', 'ASC')
+            ->addOrderBy('booking.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     /** @return list<Booking> every booking of this passenger, latest boarding first */
