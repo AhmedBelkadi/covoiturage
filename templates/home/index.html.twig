@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <h1>Covoiturage régional</h1>
+    {% if app.user %}
+        <p>Bonjour {{ app.user.firstName }}, vous êtes connecté.</p>
+    {% else %}
+        <p><a href="{{ path('app_login') }}">Connectez-vous</a> pour accéder à votre compte.</p>
+    {% endif %}
+{% endblock %}
