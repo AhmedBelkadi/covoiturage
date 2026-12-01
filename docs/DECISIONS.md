@@ -138,3 +138,22 @@ Une fois le trajet déclaré effectué : le passager note le conducteur depuis �
 - Un trajet que personne ne confirme reste « publié » et n'ouvre pas les avis.
 - Rien n'empêche un conducteur de publier deux trajets aux mêmes heures.
 
+## 01/12/2026 — Carte, distance routière et prix suggéré (niveau 4)
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| OSRM et Nominatim sont appelés par le serveur, jamais par le navigateur | Un seul point de passage : requêtes espacées, application identifiée, cache commun | Appels en JavaScript : la limite d'une requête par seconde ne pourrait pas être garantie |
+| Fichier verrou pour espacer les requêtes d'au moins une seconde | Vaut pour tous les processus PHP d'un serveur, sans composant de plus | Redis et composant RateLimiter |
+| Réponses gardées 30 jours en cache ; un échec de routage 60 secondes | Ne pas reposer la même question, ne pas insister sur un service en panne | Aucun cache |
+| Une seule requête de routage par trajet, avec toutes ses étapes | La distance de chaque tronçon arrive en un appel | Une requête par tronçon |
+| Prix suggéré = distance routière × 0,35 DH, arrondi à 5 DH, minimum 5 DH, modifiable | Ordre de grandeur d'un partage de frais, cohérent avec les données de démonstration ; réglable (`PRICE_PER_KM_DH`) | Prix imposé |
+| Le prix n'est demandé que sur un clic ; aucune saisie semi-automatique | La politique de Nominatim interdit l'autocomplétion | Suggestion à chaque frappe |
+| Ajout d'une ville limité au Maroc et aux localités, lettres seulement | Aucune adresse ni donnée personnelle envoyée à un service tiers | Recherche d'adresse libre |
+| `OSM_ENABLED=0` coupe tout ; service en panne : lignes droites sur la carte et prix saisis à la main | La politique exige un interrupteur ; l'application reste utilisable | Dépendance obligatoire |
+| Dans les tests, les services sont remplacés par un faux client | Tests reproductibles, aucune requête vers les serveurs publics | Appeler les vrais services |
+
+### Limites connues
+- L'espacement des requêtes vaut pour un seul serveur.
+- Les serveurs publics n'offrent aucune garantie : en production, héberger OSRM et Nominatim ou choisir un fournisseur.
+- Le tarif de 0,35 DH/km est une hypothèse à ajuster avec de vrais conducteurs.
+
