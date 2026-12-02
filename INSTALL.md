@@ -112,6 +112,7 @@ Si `DB_PORT` est modifié, adapter `DATABASE_URL` dans `.env.local`.
 | Problème | Solution |
 |---|---|
 | `port is already allocated` | Choisir un autre port avec `APP_PORT` ou `DB_PORT` |
+| `mounts denied … is not shared from the host` (Docker Desktop) | Placer le dossier du projet dans votre dossier personnel (par exemple `~/covoiturage`), pas dans `/tmp`, ou l'ajouter dans Docker Desktop → Resources → File Sharing |
 | `permission denied` sur le socket Docker (Linux) | `sudo usermod -aG docker $USER`, puis se reconnecter |
 | La construction échoue en téléchargeant un paquet | Vérifier la connexion ou le proxy, puis relancer la commande |
 | Le conteneur `app` s'arrête ou n'est pas « healthy » | Lire `docker compose logs app` |
