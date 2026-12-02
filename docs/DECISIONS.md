@@ -172,3 +172,17 @@ Une fois le trajet déclaré effectué : le passager note le conducteur depuis �
 ### Limites connues
 - Installation pensée pour l'évaluation : pas de HTTPS, mots de passe MySQL de démonstration, dépendances de développement présentes.
 - La première construction a besoin d'internet (images Docker, paquets PHP et JavaScript).
+
+## 01/12/2026 — Interface
+
+| Décision | Raison | Alternative écartée |
+|---|---|---|
+| Une feuille de style écrite pour le projet, sans framework CSS | Peu d'écrans : rien de plus à installer ni à apprendre | Bootstrap ou Tailwind |
+| Chaque trajet est une carte blanche : heure, étapes, prix et places libres de la portion cherchée, conducteur, véhicule ; un tronçon complet est marqué « complet » | La réservation porte sur une portion : on voit tout de suite laquelle reste libre, et quelle voiture chercher | Tableau à colonnes (trop dense, sans place pour le véhicule) |
+| L'accueil explique le service : une voiture devant la route qui relie Agadir, Marrakech et Casablanca, trois étapes pour réserver, les règles de remboursement, un appel aux conducteurs | Un visiteur comprend le site sans ouvrir d'autre page | Formulaire et liste seuls |
+| Style inspiré d'un modèle de site de logistique : papier gris chaud, cartes blanches arrondies, boutons en pilule, vert citron tiré de la voiture, police DM Sans. Mise en page reprise, contenu écrit pour l'application | Un style choisi par son utilisateur plutôt que par le développeur ; une seule couleur forte | Vert forêt et citron, thème « signalisation » à bordures carrées et police à chasse fixe, noir et vert, blanc et corail |
+| Police servie par l'application, avec sa licence (SIL OFL) | Aucun appel à un service externe, fonctionne sans Internet | Google Fonts en ligne |
+| L'accueil montre les cinq prochains départs, chacun avec sa date | Un visiteur voit des trajets sans connaître les villes ni les dates | Formulaire de recherche seul |
+| Dates écrites en toutes lettres (« mercredi 2 décembre 2026 ») | Le champ date suit la langue du navigateur et peut afficher mois puis jour | Format 02/12/2026 partout |
+| Annulations en rouge, avec confirmation ; celle d'un trajet est placée en bas de page | Éviter un clic par erreur | Boutons identiques aux actions courantes |
+| Un pied de page sur toutes les pages : liens vers les espaces passager et conducteur, règles d'annulation, code source, mention OpenStreetMap, avertissement « projet de démonstration, paiement simulé » et crédit de la photographie (voiture réelle, plaque effacée) | Un site sans pied de page paraît inachevé ; l'attribution OpenStreetMap et l'avertissement du projet y ont leur place | Bandeau sombre sans liens |
