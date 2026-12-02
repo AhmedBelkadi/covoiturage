@@ -3,28 +3,44 @@
 {% block title %}Profil de {{ member.firstName }}{% endblock %}
 
 {% block body %}
-    <h1>{{ member.firstName }}</h1>
-    <p class="muted">Membre depuis le {{ member.createdAt|date('d/m/Y') }}</p>
-
-    <div class="card">
-        <p><strong>Comme conducteur :</strong> {{ include('profile/_rating.html.twig', {rating: asDriver}) }}</p>
-        <p><strong>Comme passager :</strong> {{ include('profile/_rating.html.twig', {rating: asPassenger}) }}</p>
-        <p><strong>Trajets effectués au volant :</strong> {{ tripsDriven }}</p>
-    </div>
-
-    <h2>Avis reçus</h2>
-    {% for review in reviews %}
-        <article class="item">
+    <div class="medium">
+        <div class="page-header">
             <div>
-                <strong>★ {{ review.rating }}/5</strong>
-                {% if review.comment %}<div>{{ review.comment }}</div>{% endif %}
-                <div class="muted">
-                    {{ review.author.firstName }}, {{ review.booking.trip.driver is same as(member) ? 'son passager' : 'son conducteur' }},
-                    le {{ review.createdAt|date('d/m/Y') }}
-                </div>
+                <h1>{{ member.firstName }}</h1>
+                <p class="muted">Membre depuis le {{ member.createdAt|date('d/m/Y') }}</p>
             </div>
-        </article>
-    {% else %}
-        <p>Aucun avis pour le moment.</p>
-    {% endfor %}
+        </div>
+
+        <dl class="facts">
+            <div>
+                <dt>Comme conducteur</dt>
+                <dd>{{ include('profile/_rating.html.twig', {rating: asDriver}) }}</dd>
+            </div>
+            <div>
+                <dt>Comme passager</dt>
+                <dd>{{ include('profile/_rating.html.twig', {rating: asPassenger}) }}</dd>
+            </div>
+            <div>
+                <dt>Trajets effectués au volant</dt>
+                <dd>{{ tripsDriven }}</dd>
+            </div>
+        </dl>
+
+        <h2>Avis reçus</h2>
+        <div class="list">
+            {% for review in reviews %}
+                <article class="item review">
+                    <span class="stars" aria-hidden="true">{{ '★★★★★'|slice(0, review.rating) }}{{ '☆☆☆☆☆'|slice(0, 5 - review.rating) }}</span>
+                    <strong>{{ review.rating }}/5</strong>
+                    {% if review.comment %}<p>{{ review.comment }}</p>{% endif %}
+                    <p class="muted">
+                        {{ review.author.firstName }}, {{ review.booking.trip.driver is same as(member) ? 'son passager' : 'son conducteur' }},
+                        le {{ review.createdAt|date('d/m/Y') }}
+                    </p>
+                </article>
+            {% else %}
+                <div class="empty"><p>Aucun avis pour le moment.</p></div>
+            {% endfor %}
+        </div>
+    </div>
 {% endblock %}

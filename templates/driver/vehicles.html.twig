@@ -3,35 +3,46 @@
 {% block title %}Mes véhicules{% endblock %}
 
 {% block body %}
-    <h1>Mes véhicules</h1>
+    <div class="medium">
+        <a class="back" href="{{ path('app_driver_trips') }}">Retour à mes trajets</a>
+        <div class="page-header">
+            <h1>Mes véhicules</h1>
+            {% if vehicles is not empty %}
+                <a class="button" href="{{ path('app_driver_publish') }}">Publier un trajet</a>
+            {% endif %}
+        </div>
 
-    {% for vehicle in vehicles %}
-        <article class="item">
-            <div>
-                <strong>{{ vehicle.brand }} {{ vehicle.model }}</strong>
-                <div class="muted">
-                    {{ vehicle.plateNumber }}{% if vehicle.color %} · {{ vehicle.color }}{% endif %} ·
-                    {{ vehicle.seats }} place{{ vehicle.seats > 1 ? 's' }} passagers
-                </div>
+        <div class="list">
+            {% for vehicle in vehicles %}
+                <article class="item">
+                    <div class="item-main">
+                        <p class="item-title">{{ vehicle.brand }} {{ vehicle.model }}</p>
+                        <p class="muted">
+                            {{ vehicle.plateNumber }}{% if vehicle.color %}, {{ vehicle.color }}{% endif %}
+                        </p>
+                    </div>
+                    <div class="item-side">
+                        <span class="status">{{ vehicle.seats }} place{{ vehicle.seats > 1 ? 's' }} passagers</span>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty"><p>Aucun véhicule pour le moment. Ajoutez-en un pour publier un trajet.</p></div>
+            {% endfor %}
+        </div>
+
+        <h2>Ajouter un véhicule</h2>
+        {{ form_start(form, {attr: {class: 'card form'}}) }}
+            {{ form_errors(form) }}
+            <div class="form-row">
+                {{ form_row(form.brand) }}
+                {{ form_row(form.model) }}
             </div>
-        </article>
-    {% else %}
-        <p>Aucun véhicule pour le moment.</p>
-    {% endfor %}
-
-    <h2>Ajouter un véhicule</h2>
-    {{ form_start(form, {attr: {class: 'card'}}) }}
-        {{ form_errors(form) }}
-        {{ form_row(form.brand) }}
-        {{ form_row(form.model) }}
-        {{ form_row(form.color) }}
-        {{ form_row(form.plateNumber) }}
-        {{ form_row(form.seats) }}
-        <button type="submit">Ajouter</button>
-    {{ form_end(form) }}
-
-    <p class="actions">
-        <a href="{{ path('app_driver_publish') }}">Publier un trajet</a>
-        <a href="{{ path('app_driver_trips') }}">Mes trajets</a>
-    </p>
+            <div class="form-row">
+                {{ form_row(form.color) }}
+                {{ form_row(form.plateNumber) }}
+                {{ form_row(form.seats) }}
+            </div>
+            <button type="submit">Ajouter</button>
+        {{ form_end(form) }}
+    </div>
 {% endblock %}

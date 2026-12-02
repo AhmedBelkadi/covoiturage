@@ -3,47 +3,55 @@
 {% block title %}{{ departure.city }} → {{ arrival.city }}{% endblock %}
 
 {% block body %}
-    <h1>{{ departure.city }} → {{ arrival.city }}</h1>
-    <p>
-        Le {{ departure.scheduledAt|date('d/m/Y à H:i') }} ·
-        Conducteur : <a href="{{ path('app_profile', {id: trip.driver.id}) }}">{{ trip.driver.firstName }}</a>
-        ({{ include('profile/_rating.html.twig') }}) ·
-        Véhicule : {{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %} ({{ trip.vehicle.color }}){% endif %}
-    </p>
+    <a class="back" href="{{ path('app_trip_search', {from: departure.city.id, to: arrival.city.id, date: departure.scheduledAt|date('Y-m-d')}) }}">Autres trajets ce jour-là</a>
 
-    <h2>Itinéraire</h2>
-    <ol class="stops">
-        {% for stop in trip.stops %}
-            <li{% if stop.position >= departure.position and stop.position <= arrival.position %} class="travelled"{% endif %}>
-                {{ stop.scheduledAt|date('d/m H:i') }} · {{ stop.city }}
-            </li>
-        {% endfor %}
-    </ol>
+    <div class="page-header">
+        <div>
+            <h1>{{ departure.city }} <span class="arrow">→</span> {{ arrival.city }}</h1>
+            <p class="muted">{{ departure.scheduledAt|long_date|capitalize }}, départ à {{ departure.scheduledAt|date('H:i') }}, arrivée à {{ arrival.scheduledAt|date('H:i') }}</p>
+        </div>
+    </div>
 
-    {{ include('map/_trip_map.html.twig') }}
+    <div class="columns">
+        <div class="stack">
+            <section>
+                <h2>Itinéraire</h2>
+                {{ include('_partials/itinerary.html.twig', {start: departure.position, end: arrival.position, occupancy: false}) }}
+            </section>
 
-    <div class="card">
-        <p><strong>{{ price|dh }}</strong> par place</p>
+            <section class="driver-card">
+                <p>Conducteur : <a href="{{ path('app_profile', {id: trip.driver.id}) }}">{{ trip.driver.firstName }}</a>, {{ include('profile/_rating.html.twig') }}</p>
+                <p class="muted">Véhicule : {{ trip.vehicle.brand }} {{ trip.vehicle.model }}{% if trip.vehicle.color %} ({{ trip.vehicle.color }}){% endif %}</p>
+            </section>
 
-        {% if not open %}
-            <p>La réservation est fermée pour ce trajet.</p>
-        {% elseif is_driver %}
-            <p>C'est votre trajet. <a href="{{ path('app_driver_trip', {id: trip.id}) }}">Voir les passagers</a></p>
-        {% elseif existing %}
-            <p>Vous avez déjà réservé : {{ existing.segment }}. <a href="{{ path('app_booking_index') }}">Voir mes réservations</a></p>
-        {% elseif available == 0 %}
-            <p>Complet sur cette portion.</p>
-        {% else %}
-            <p>{{ available }} place{{ available > 1 ? 's' }} disponible{{ available > 1 ? 's' }}</p>
-            {% if app.user %}
-                {{ form_start(form) }}
-                    {{ form_row(form.seats) }}
-                    <p class="muted">Total : prix par place × nombre de places. Le paiement est simulé.</p>
-                    <button type="submit">Réserver</button>
-                {{ form_end(form) }}
+            {{ include('map/_trip_map.html.twig') }}
+        </div>
+
+        <aside class="booking">
+            <p><span class="price">{{ price|dh }}</span> <span class="muted">par place</span></p>
+
+            {% if not open %}
+                <p>La réservation est fermée pour ce trajet.</p>
+            {% elseif is_driver %}
+                <p>C'est votre trajet.</p>
+                <p><a class="button secondary" href="{{ path('app_driver_trip', {id: trip.id}) }}">Voir les passagers</a></p>
+            {% elseif existing %}
+                <p>Vous avez déjà réservé : {{ existing.segment }}.</p>
+                <p><a class="button secondary" href="{{ path('app_booking_index') }}">Voir mes réservations</a></p>
+            {% elseif available == 0 %}
+                <p><span class="status warning">Complet sur cette portion.</span></p>
             {% else %}
-                <p><a href="{{ path('app_trip_book', {id: trip.id, from: departure.position, to: arrival.position}) }}">Connectez-vous pour réserver</a></p>
+                <p><span class="status success">{{ available }} place{{ available > 1 ? 's' }} disponible{{ available > 1 ? 's' }}</span></p>
+                {% if app.user %}
+                    {{ form_start(form, {attr: {class: 'form'}}) }}
+                        {{ form_row(form.seats) }}
+                        <p class="muted">Total : prix par place × nombre de places. Le paiement est simulé.</p>
+                        <button type="submit">Réserver</button>
+                    {{ form_end(form) }}
+                {% else %}
+                    <p><a class="button" href="{{ path('app_trip_book', {id: trip.id, from: departure.position, to: arrival.position}) }}">Connectez-vous pour réserver</a></p>
+                {% endif %}
             {% endif %}
-        {% endif %}
+        </aside>
     </div>
 {% endblock %}

@@ -1,0 +1,27 @@
+{# One trip as a white card.
+   Expects: trip, departure and arrival (stops), title, seats (words, or null when full), full (words when full), rating. #}
+<li class="item ride">
+    <div class="ride-when">
+        <span class="ride-hour">{{ departure.scheduledAt|date('H:i') }}</span>
+        <span class="ride-day">{{ departure.scheduledAt|long_date|capitalize }}</span>
+    </div>
+    <div class="ride-trip">
+        <h3 class="ride-title"><a class="cover" href="{{ path('app_trip_show', {id: trip.id, from: departure.position, to: arrival.position}) }}">{{ title }}</a></h3>
+        <span class="visually-hidden">Départ à {{ departure.scheduledAt|date('H:i') }}, arrivée à {{ arrival.scheduledAt|date('H:i') }}.</span>
+        {{ include('_partials/route.html.twig', {start: departure.position, end: arrival.position}) }}
+    </div>
+    <div class="ride-price">
+        <span class="price">{{ trip.priceCentsBetween(departure, arrival)|dh }}</span>
+        <span class="ride-per">par place</span>
+    </div>
+    <div class="ride-foot">
+        <div class="ride-driver">{{ include('_partials/driver.html.twig', {driver: trip.driver, rating: rating}) }}</div>
+        {{ include('_partials/vehicle.html.twig', {vehicle: trip.vehicle}) }}
+        {% if seats %}
+            <span class="status success">{{ seats }}</span>
+        {% else %}
+            <span class="status warning">{{ full }}</span>
+        {% endif %}
+        <span class="ride-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </div>
+</li>

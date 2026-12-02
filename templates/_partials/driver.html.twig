@@ -1,0 +1,6 @@
+{# A driver's first name and marks, with an initial. Expects: driver, rating (may be null). #}
+<span class="avatar" aria-hidden="true">{{ driver.firstName|first|upper }}</span>
+<span class="driver-name">
+    <strong>{{ driver.firstName }}</strong>
+    <span class="rating">{{ include('profile/_rating.html.twig', {rating: rating}) }}</span>
+</span>

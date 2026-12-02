@@ -1,0 +1,31 @@
+{# The stops from top to bottom, with each leg's price and seats.
+   Expects: trip, start and end (positions to highlight), occupancy (true: show taken seats, for the driver). #}
+<ol class="itinerary">
+    {% for stop in trip.stops %}
+        {% set on = stop.position >= start and stop.position <= end %}
+        {% if loop.last %}
+            <li class="{{ on ? 'on' : 'off' }}">
+                <span class="time">{{ stop.scheduledAt|date('H:i') }}</span>
+                <span class="city">{{ stop.city }}</span>
+            </li>
+        {% else %}
+            {% set leg = trip.legs.get(stop.position) %}
+            {% set full = leg.seatsAvailable == 0 %}
+            <li class="{{ on ? 'on' : 'off' }} {{ stop.position >= start and stop.position < end ? 'leg-on' : 'leg-off' }}{{ full ? ' leg-full' }}">
+                <span class="time">{{ stop.scheduledAt|date('H:i') }}</span>
+                <span class="city">{{ stop.city }}</span>
+                <span class="leg">
+                    <span>{{ leg.priceCents|dh }} par place</span>
+                    {% if occupancy %}
+                        <span class="seats" aria-hidden="true">{% for seat in 1..leg.seatsOffered %}<i{% if seat <= leg.seatsTaken %} class="taken"{% endif %}></i>{% endfor %}</span>
+                        <span>{{ leg.seatsTaken }}/{{ leg.seatsOffered }} places prises</span>
+                    {% elseif full %}
+                        <span class="full">complet</span>
+                    {% else %}
+                        <span>{{ leg.seatsAvailable }} place{{ leg.seatsAvailable > 1 ? 's' }} libre{{ leg.seatsAvailable > 1 ? 's' }}</span>
+                    {% endif %}
+                </span>
+            </li>
+        {% endif %}
+    {% endfor %}
+</ol>

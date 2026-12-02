@@ -2,34 +2,51 @@
 
 {% block title %}Trajets{% endblock %}
 
-{% block body %}
-    <h1>Rechercher un trajet</h1>
-
-    {{ include('trip/_search_form.html.twig') }}
+{% block wide %}
+    <section class="hero compact">
+        <div class="container">
+            <div class="search-card">
+                <h1>Rechercher un trajet</h1>
+                {{ include('trip/_search_form.html.twig') }}
+                {% if trips is null %}
+                    <p class="search-note">Choisissez un départ, une arrivée et une date. Les étapes intermédiaires comptent aussi.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
 
     {% if trips is not null %}
-        <h2>{{ search.from }} → {{ search.to }}, le {{ search.date|date('d/m/Y') }}</h2>
-
-        {% for trip in trips %}
-            {% set departure = trip.findStop(search.from) %}
-            {% set arrival = trip.findStop(search.to) %}
-            {% set available = trip.seatsAvailableBetween(departure, arrival) %}
-            <article class="item">
-                <div>
-                    <strong>{{ departure.scheduledAt|date('H:i') }} {{ departure.city }} → {{ arrival.scheduledAt|date('H:i') }} {{ arrival.city }}</strong>
-                    <div class="muted">
-                        Conducteur : {{ trip.driver.firstName }} ·
-                        {{ include('profile/_rating.html.twig', {rating: ratings[trip.driver.id] ?? null}) }} ·
-                        {% if available > 0 %}{{ available }} place{{ available > 1 ? 's' }} restante{{ available > 1 ? 's' }}{% else %}Complet{% endif %}
-                    </div>
+        <section class="section section-last results">
+            <div class="container">
+                <div class="results-head">
+                    <h2>{{ search.from }} <span class="arrow">→</span> {{ search.to }}</h2>
+                    <p class="chips">
+                        <span class="chip">{{ search.date|long_date|capitalize }}</span>
+                        {% if trips is not empty %}
+                            <span class="chip chip-accent">{{ trips|length }} trajet{{ trips|length > 1 ? 's' }}</span>
+                        {% endif %}
+                    </p>
                 </div>
-                <div>
-                    <strong>{{ trip.priceCentsBetween(departure, arrival)|dh }}</strong>
-                    <a href="{{ path('app_trip_show', {id: trip.id, from: departure.position, to: arrival.position}) }}">Voir le trajet</a>
-                </div>
-            </article>
-        {% else %}
-            <p>Aucun trajet ce jour-là. Essayez une autre date.</p>
-        {% endfor %}
+                {% if trips is empty %}
+                    <div class="empty"><p>Aucun trajet ce jour-là. Essayez une autre date.</p></div>
+                {% else %}
+                    <ul class="rides">
+                        {% for trip in trips %}
+                            {% set departure = trip.findStop(search.from) %}
+                            {% set arrival = trip.findStop(search.to) %}
+                            {% set available = trip.seatsAvailableBetween(departure, arrival) %}
+                            {{ include('_partials/ride.html.twig', {
+                                departure: departure,
+                                arrival: arrival,
+                                title: departure.city ~ ' → ' ~ arrival.city,
+                                seats: available > 0 ? available ~ ' place' ~ (available > 1 ? 's') ~ ' restante' ~ (available > 1 ? 's') : null,
+                                full: 'Complet',
+                                rating: ratings[trip.driver.id] ?? null,
+                            }) }}
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </section>
     {% endif %}
 {% endblock %}

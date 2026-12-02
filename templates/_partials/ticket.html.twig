@@ -1,0 +1,33 @@
+{# The next departure as a ticket: every leg with its own price and its free seats.
+   Expects: trip. #}
+{% set first = trip.stops.first %}
+{% set last = trip.stops.last %}
+<figure class="ticket">
+    <figcaption class="ticket-head">
+        <span>Prochain départ</span>
+        <span>{{ first.scheduledAt|long_date|capitalize }}</span>
+    </figcaption>
+    <ol class="ticket-legs">
+        {% for stop in trip.stops %}
+            {% if not loop.last %}
+                {% set leg = trip.legs.get(stop.position) %}
+                {% set next = trip.stops.get(stop.position + 1) %}
+                <li{% if leg.seatsAvailable == 0 %} class="full"{% endif %}>
+                    <span class="ticket-leg">
+                        <span><span class="ticket-time">{{ stop.scheduledAt|date('H:i') }}</span> {{ stop.city }}</span>
+                        <span><span class="ticket-time">{{ next.scheduledAt|date('H:i') }}</span> {{ next.city }}</span>
+                    </span>
+                    <span class="ticket-figure">{{ leg.priceCents|dh }}</span>
+                    <span class="ticket-seats">
+                        {% if leg.seatsAvailable == 0 %}Complet{% else %}{{ leg.seatsAvailable }} place{{ leg.seatsAvailable > 1 ? 's' }} libre{{ leg.seatsAvailable > 1 ? 's' }}{% endif %}
+                    </span>
+                </li>
+            {% endif %}
+        {% endfor %}
+    </ol>
+    <p class="ticket-sign">Chaque tronçon a son prix et ses places.</p>
+    <p class="ticket-foot">
+        <span>Avec {{ trip.driver.firstName }}</span>
+        <a href="{{ path('app_trip_show', {id: trip.id, from: first.position, to: last.position}) }}">Voir ce trajet</a>
+    </p>
+</figure>

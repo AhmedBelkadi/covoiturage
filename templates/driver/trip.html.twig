@@ -4,64 +4,72 @@
 
 {% block body %}
     {% set labels = {published: 'Publié', completed: 'Effectué', cancelled: 'Annulé'} %}
+    {% set colours = {published: 'success', completed: '', cancelled: 'danger'} %}
 
-    <h1>{{ trip.itinerary }}</h1>
-    <p>
-        {{ trip.departureAt|date('d/m/Y à H:i') }} · {{ labels[trip.status.value] }} ·
-        {{ trip.vehicle.brand }} {{ trip.vehicle.model }}
-    </p>
+    <a class="back" href="{{ path('app_driver_trips') }}">Retour à mes trajets</a>
 
-    <h2>Tronçons</h2>
-    <ul>
-        {% for summary in trip.legSummaries %}
-            <li>{{ summary }}</li>
-        {% endfor %}
-    </ul>
-
-    <div class="actions">
+    <div class="page-header">
+        <div>
+            <h1>{{ trip.itinerary }}</h1>
+            <p class="muted">
+                <span class="status {{ colours[trip.status.value] }}">{{ labels[trip.status.value] }}</span>
+                {{ trip.departureAt|long_date|capitalize }} à {{ trip.departureAt|date('H:i') }}, {{ trip.vehicle.brand }} {{ trip.vehicle.model }}
+            </p>
+        </div>
         {% if completable %}
             <form method="post" action="{{ path('app_trip_complete', {id: trip.id}) }}">
                 <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
                 <button type="submit">Confirmer le trajet effectué</button>
             </form>
         {% endif %}
-        {% if cancellable %}
-            <form method="post" action="{{ path('app_driver_trip_cancel', {id: trip.id}) }}" data-turbo-confirm="Annuler ce trajet ? Tous les passagers seront remboursés.">
-                <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
-                <button type="submit">Annuler le trajet</button>
-            </form>
-        {% endif %}
     </div>
 
-    {{ include('map/_trip_map.html.twig') }}
+    <h2>Itinéraire et places</h2>
+    {{ include('_partials/itinerary.html.twig', {start: 0, end: trip.stops|length - 1, occupancy: true}) }}
 
     <h2>Passagers</h2>
-    {% for booking in bookings %}
-        <article class="item">
-            <div>
-                <strong><a href="{{ path('app_profile', {id: booking.passenger.id}) }}">{{ booking.passenger }}</a></strong>
-                <div class="muted">
-                    {{ booking.segment }} · {{ booking.seats }} place{{ booking.seats > 1 ? 's' }} · {{ booking.totalPriceCents|dh }}
-                    {% if booking.status.value == 'confirmed' and booking.passenger.phone %} · {{ booking.passenger.phone }}{% endif %}
+    <div class="list">
+        {% for booking in bookings %}
+            <article class="item">
+                <div class="item-main">
+                    <p class="item-title"><a href="{{ path('app_profile', {id: booking.passenger.id}) }}">{{ booking.passenger }}</a></p>
+                    <p class="muted">
+                        {{ booking.segment }}, {{ booking.seats }} place{{ booking.seats > 1 ? 's' }}, {{ booking.totalPriceCents|dh }}.
+                        {% if booking.status.value == 'confirmed' and booking.passenger.phone %}Téléphone : {{ booking.passenger.phone }}{% endif %}
+                    </p>
                 </div>
-            </div>
-            <div>
-                {% if booking.status.value == 'cancelled' %}
-                    Annulée {{ booking.cancelledBy.value == 'driver' ? 'par vous' : 'par le passager' }} · {{ booking.refundCents|dh }} remboursés
-                {% elseif booking.isReviewable %}
-                    {% if reviews[booking.id] is defined %}
-                        <span>Votre note : ★ {{ reviews[booking.id].rating }}/5</span>
+                <div class="item-side">
+                    {% if booking.status.value == 'cancelled' %}
+                        <span class="status danger">Annulée {{ booking.cancelledBy.value == 'driver' ? 'par vous' : 'par le passager' }}</span>
+                        <span class="muted">{{ booking.refundCents|dh }} remboursés</span>
+                    {% elseif booking.isReviewable %}
+                        {% if reviews[booking.id] is defined %}
+                            <span>Votre note : ★ {{ reviews[booking.id].rating }}/5</span>
+                        {% else %}
+                            <a class="button secondary small" href="{{ path('app_review_new', {id: booking.id}) }}">Noter ce passager</a>
+                        {% endif %}
                     {% else %}
-                        <a href="{{ path('app_review_new', {id: booking.id}) }}">Noter ce passager</a>
+                        <span class="status success">Confirmée</span>
                     {% endif %}
-                {% else %}
-                    Confirmée
-                {% endif %}
-            </div>
-        </article>
-    {% else %}
-        <p>Aucune réservation sur ce trajet.</p>
-    {% endfor %}
+                </div>
+            </article>
+        {% else %}
+            <div class="empty"><p>Aucune réservation sur ce trajet.</p></div>
+        {% endfor %}
+    </div>
 
-    <p><a href="{{ path('app_driver_trips') }}">Retour à mes trajets</a></p>
+    {% if trip_map %}
+        <h2>Carte</h2>
+        {{ include('map/_trip_map.html.twig') }}
+    {% endif %}
+
+    {% if cancellable %}
+        <div class="danger-zone">
+            <p>Annuler ce trajet rembourse tous les passagers en totalité.</p>
+            <form method="post" action="{{ path('app_driver_trip_cancel', {id: trip.id}) }}" data-turbo-confirm="Annuler ce trajet ? Tous les passagers seront remboursés.">
+                <input type="hidden" name="_token" data-controller="csrf-protection" value="{{ csrf_token('submit') }}">
+                <button type="submit" class="danger">Annuler le trajet</button>
+            </form>
+        </div>
+    {% endif %}
 {% endblock %}

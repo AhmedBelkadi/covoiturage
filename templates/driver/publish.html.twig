@@ -3,52 +3,61 @@
 {% block title %}Publier un trajet{% endblock %}
 
 {% block body %}
-    <h1>Publier un trajet</h1>
-    <p class="muted">Les villes et les horaires ne se modifient plus après publication : pour les changer, annulez le trajet et publiez-en un autre.</p>
+    <div class="medium">
+        <a class="back" href="{{ path('app_driver_trips') }}">Retour à mes trajets</a>
+        <h1>Publier un trajet</h1>
+        <p class="muted">Les villes et les horaires ne se modifient plus après publication : pour les changer, annulez le trajet et publiez-en un autre.</p>
+        <p class="muted">Votre ville n'est pas dans la liste ? <a href="{{ path('app_driver_cities') }}">Ajoutez-la</a>.</p>
 
-    <p class="muted">Votre ville n'est pas dans la liste ? <a href="{{ path('app_driver_cities') }}">Ajoutez-la</a>.</p>
-
-    {% if suggestion %}
-        <h2>Prix suggéré</h2>
-        <ul>
-            {% for leg in suggestion %}
-                <li>
-                    {{ leg.from }} → {{ leg.to }} : {{ leg.distanceKm }} km,
-                    environ {{ leg.durationMinutes // 60 }} h {{ '%02d'|format(leg.durationMinutes % 60) }},
-                    <strong>{{ leg.price }} DH</strong> par place
-                </li>
-            {% endfor %}
-        </ul>
-        <p class="muted">Ces prix sont reportés dans le formulaire : modifiez-les si vous voulez, puis publiez.</p>
-        {{ include('map/_trip_map.html.twig') }}
-    {% endif %}
-
-    {# data-turbo="false": asking for a price shows this page again without a redirect #}
-    {{ form_start(form, {attr: {class: 'card wide', 'data-turbo': 'false'}}) }}
-        {{ form_errors(form) }}
-        {{ form_row(form.vehicle) }}
-        {{ form_row(form.seats) }}
-
-        <fieldset>
-            <legend>Départ</legend>
-            {{ form_widget(form.departure) }}
-        </fieldset>
-
-        {% for stop in form.via %}
-            <fieldset>
-                <legend>Étape {{ loop.index }} (facultative)</legend>
-                {{ form_widget(stop) }}
-            </fieldset>
-        {% endfor %}
-
-        <fieldset>
-            <legend>Arrivée</legend>
-            {{ form_widget(form.arrival) }}
-        </fieldset>
-
-        {% if form.suggest is defined %}
-            {{ form_widget(form.suggest) }}
+        {% if suggestion %}
+            <div class="stack">
+                <section class="card">
+                    <h2>Prix suggéré</h2>
+                    <ul>
+                        {% for leg in suggestion %}
+                            <li>
+                                {{ leg.from }} → {{ leg.to }} : {{ leg.distanceKm }} km,
+                                environ {{ leg.durationMinutes // 60 }} h {{ '%02d'|format(leg.durationMinutes % 60) }},
+                                <strong>{{ leg.price }} DH</strong> par place
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <p class="muted">Ces prix sont reportés dans le formulaire : modifiez-les si vous voulez, puis publiez.</p>
+                </section>
+                {{ include('map/_trip_map.html.twig') }}
+            </div>
+            <br>
         {% endif %}
-        <button type="submit">Publier le trajet</button>
-    {{ form_end(form) }}
+
+        {# data-turbo="false": asking for a price shows this page again without a redirect #}
+        {{ form_start(form, {attr: {class: 'card form', 'data-turbo': 'false'}}) }}
+            {{ form_errors(form) }}
+            <div class="form-row">
+                {{ form_row(form.vehicle) }}
+                {{ form_row(form.seats) }}
+            </div>
+
+            <fieldset>
+                <legend>Départ</legend>
+                {{ form_widget(form.departure) }}
+            </fieldset>
+
+            {% for stop in form.via %}
+                <fieldset>
+                    <legend>Étape {{ loop.index }} (facultative)</legend>
+                    {{ form_widget(stop) }}
+                </fieldset>
+            {% endfor %}
+
+            <fieldset>
+                <legend>Arrivée</legend>
+                {{ form_widget(form.arrival) }}
+            </fieldset>
+
+            {% if form.suggest is defined %}
+                {{ form_widget(form.suggest) }}
+            {% endif %}
+            <button type="submit">Publier le trajet</button>
+        {{ form_end(form) }}
+    </div>
 {% endblock %}

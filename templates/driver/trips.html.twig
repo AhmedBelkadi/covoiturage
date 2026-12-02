@@ -3,37 +3,46 @@
 {% block title %}Espace conducteur{% endblock %}
 
 {% block body %}
-    <h1>Espace conducteur</h1>
-    <p class="actions">
-        <a href="{{ path('app_driver_publish') }}">Publier un trajet</a>
-        <a href="{{ path('app_driver_vehicles') }}">Mes véhicules</a>
-    </p>
+    <div class="page-header">
+        <h1>Espace conducteur</h1>
+        <p class="actions">
+            <a class="button secondary" href="{{ path('app_driver_vehicles') }}">Mes véhicules</a>
+            <a class="button" href="{{ path('app_driver_publish') }}">Publier un trajet</a>
+        </p>
+    </div>
 
     {% set sections = [
-        {title: 'À venir', trips: upcoming},
-        {title: 'En cours ou à confirmer', trips: current},
-        {title: 'Historique', trips: history},
+        {title: 'À venir', trips: upcoming, empty: 'Aucun trajet à venir.'},
+        {title: 'En cours ou à confirmer', trips: current, empty: null},
+        {title: 'Historique', trips: history, empty: 'Aucun trajet passé.'},
     ] %}
     {% set labels = {published: 'Publié', completed: 'Effectué', cancelled: 'Annulé'} %}
+    {% set colours = {published: 'success', completed: '', cancelled: 'danger'} %}
 
     {% for section in sections %}
-        <h2>{{ section.title }}</h2>
-        {% for trip in section.trips %}
-            <article class="item">
-                <div>
-                    <strong>{{ trip.itinerary }}</strong>
-                    <div class="muted">
-                        {{ trip.departureAt|date('d/m/Y à H:i') }} ·
-                        {{ bookingCounts[trip.id] }} réservation{{ bookingCounts[trip.id] > 1 ? 's' }}
-                    </div>
-                </div>
-                <div>
-                    <span>{{ labels[trip.status.value] }}</span>
-                    <a href="{{ path('app_driver_trip', {id: trip.id}) }}">Passagers et détails</a>
-                </div>
-            </article>
-        {% else %}
-            <p>Aucun trajet.</p>
-        {% endfor %}
+        {# A section without a message is only shown when it has something to say. #}
+        {% if section.trips is not empty or section.empty %}
+            <h2>{{ section.title }}</h2>
+            <div class="list">
+                {% for trip in section.trips %}
+                    <article class="item">
+                        <p class="item-date">
+                            <span class="time">{{ trip.departureAt|date('H:i') }}</span>
+                            <span>{{ trip.departureAt|long_date|capitalize }}</span>
+                        </p>
+                        <div class="item-main">
+                            <p class="item-title">{{ trip.itinerary }}</p>
+                            <p class="muted">{{ bookingCounts[trip.id] }} réservation{{ bookingCounts[trip.id] > 1 ? 's' }}</p>
+                        </div>
+                        <div class="item-side">
+                            <span class="status {{ colours[trip.status.value] }}">{{ labels[trip.status.value] }}</span>
+                            <a class="cover" href="{{ path('app_driver_trip', {id: trip.id}) }}">Passagers et détails</a>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="empty"><p>{{ section.empty }}</p></div>
+                {% endfor %}
+            </div>
+        {% endif %}
     {% endfor %}
 {% endblock %}

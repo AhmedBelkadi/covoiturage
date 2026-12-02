@@ -3,18 +3,22 @@
 {% block title %}Inscription{% endblock %}
 
 {% block body %}
-    <h1>Inscription</h1>
-    <p class="muted">Un seul compte pour voyager et pour conduire.</p>
+    <div class="narrow">
+        <h1>Inscription</h1>
+        <p class="muted">Un seul compte pour voyager et pour conduire.</p>
 
-    {{ form_start(form, {attr: {class: 'card'}}) }}
-        {{ form_errors(form) }}
-        {{ form_row(form.firstName) }}
-        {{ form_row(form.lastName) }}
-        {{ form_row(form.email) }}
-        {{ form_row(form.phone) }}
-        {{ form_row(form.plainPassword) }}
-        <button type="submit">Créer mon compte</button>
-    {{ form_end(form) }}
+        {{ form_start(form, {attr: {class: 'card form'}}) }}
+            {{ form_errors(form) }}
+            <div class="form-row">
+                {{ form_row(form.firstName) }}
+                {{ form_row(form.lastName) }}
+            </div>
+            {{ form_row(form.email) }}
+            {{ form_row(form.phone) }}
+            {{ form_row(form.plainPassword) }}
+            <button type="submit">Créer mon compte</button>
+        {{ form_end(form) }}
 
-    <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Connectez-vous</a></p>
+        <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Connectez-vous</a></p>
+    </div>
 {% endblock %}

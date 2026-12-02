@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Enum\TripStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -39,6 +40,28 @@ class TripRepository extends ServiceEntityRepository
     }
 
     /**
+     * The next published trips to leave, soonest first.
+     *
+     * @return list<Trip>
+     */
+    public function findUpcoming(\DateTimeImmutable $now, int $limit): array
+    {
+        return $this->createQueryBuilder('trip')
+            ->addSelect('vehicle', 'driver')
+            ->innerJoin('trip.vehicle', 'vehicle')
+            ->innerJoin('trip.driver', 'driver')
+            ->innerJoin('trip.stops', 'origin', Join::WITH, 'origin.position = 0')
+            ->andWhere('trip.status = :status')
+            ->andWhere('origin.scheduledAt > :now')
+            ->setParameter('status', TripStatus::Published)
+            ->setParameter('now', $now, Types::DATETIME_IMMUTABLE)
+            ->orderBy('origin.scheduledAt', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * Published trips passing through $from on that day and reaching $to later.
      * Both cities may be intermediate stops. Trips already gone are left out.
      *
@@ -49,6 +72,9 @@ class TripRepository extends ServiceEntityRepository
         $start = $day->setTime(0, 0);
 
         return $this->createQueryBuilder('trip')
+            ->addSelect('vehicle', 'driver')
+            ->innerJoin('trip.vehicle', 'vehicle')
+            ->innerJoin('trip.driver', 'driver')
             ->innerJoin('trip.stops', 'departure')
             ->innerJoin('trip.stops', 'arrival')
             ->andWhere('trip.status = :status')

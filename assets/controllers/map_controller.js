@@ -21,14 +21,14 @@ export default class extends Controller {
             attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
         }).addTo(this.map);
 
-        const road = L.polyline(this.lineValue, { color: '#0f766e', weight: 4 }).addTo(this.map);
+        const road = L.polyline(this.lineValue, { color: '#17181b', weight: 4 }).addTo(this.map);
 
         this.stopsValue.forEach((stop) => {
             // textContent: a city name is never read as HTML.
             const label = document.createElement('span');
             label.textContent = stop.name;
 
-            L.circleMarker([stop.lat, stop.lng], { radius: 7, color: '#0f766e', fillColor: '#fff', fillOpacity: 1 })
+            L.circleMarker([stop.lat, stop.lng], { radius: 7, color: '#17181b', fillColor: '#d4dc3a', fillOpacity: 1 })
                 .bindTooltip(label)
                 .addTo(this.map);
         });

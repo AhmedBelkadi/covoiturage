@@ -1,12 +1,159 @@
 {% extends 'base.html.twig' %}
 
-{% block body %}
-    <h1>Où allez-vous ?</h1>
-    {% if app.user %}
-        <p>Bonjour {{ app.user.firstName }}.</p>
-    {% else %}
-        <p><a href="{{ path('app_register') }}">Créez un compte</a> ou <a href="{{ path('app_login') }}">connectez-vous</a> pour réserver.</p>
-    {% endif %}
+{% block body_class %}home{% endblock %}
 
-    {{ include('trip/_search_form.html.twig') }}
+{% block wide %}
+    <section class="hero">
+        <div class="hero-stage">
+            {# The road between the towns, drawn behind the car #}
+            <svg class="hero-road" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M-4 82 C1.2 78.5 17.2 66.2 27 61 C36.8 55.8 45.5 54.0 55 51 C64.5 48.0 77.8 46.7 84 43 C90.2 39.3 88.7 34.8 92 29 C95.3 23.2 102.0 11.5 104 8"/>
+            </svg>
+            <img class="hero-car" src="{{ asset('images/hero-car.jpg') }}" width="1024" height="683" alt="Une voiture vue de face, prête à partir">
+            <ol class="hero-towns" aria-label="Villes reliées">
+                <li style="--x: 27%; --y: 61%"><span class="town-tag">Agadir</span></li>
+                <li style="--x: 84%; --y: 43%"><span class="town-tag">Marrakech</span></li>
+                <li style="--x: 92%; --y: 29%"><span class="town-tag">Casablanca</span></li>
+            </ol>
+
+            <div class="hero-intro">
+                {% if app.user %}
+                    <p class="lead">Bonjour {{ app.user.firstName }}. Où allez-vous aujourd’hui ?</p>
+                {% else %}
+                    <p class="lead">Le covoiturage entre les villes du Maroc, étape par étape.</p>
+                {% endif %}
+                <ul class="hero-facts">
+                    <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H12a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></svg>
+                        Réservez une partie du trajet seulement
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+                        Remboursé en totalité jusqu’à 24 h avant
+                    </li>
+                </ul>
+                <a class="button pill-arrow" href="#recherche">
+                    Trouver un trajet
+                    <span class="arrow-chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                </a>
+            </div>
+
+            <h1>Montez à une étape, descendez à une autre.</h1>
+        </div>
+        <div class="hero-note">
+            <span class="arrow-chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <p>Les conducteurs publient leurs étapes, leurs horaires et un prix par tronçon. Vous payez seulement la portion que vous faites.</p>
+        </div>
+    </section>
+
+    <section class="section" id="recherche">
+        <div class="container">
+            <div class="search-panel">
+                <div>
+                    <h2>Où allez-vous ?</h2>
+                    <p class="lead">Les villes étapes comptent aussi : un trajet Agadir → Casablanca vous prend à Marrakech.</p>
+                </div>
+                <div>
+                    {{ include('trip/_search_form.html.twig') }}
+                    {% if not app.user %}
+                        <p class="search-note">Pas encore de compte ? <a href="{{ path('app_register') }}">Créez un compte</a> ou <a href="{{ path('app_login') }}">connectez-vous</a>.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section departures">
+        <div class="container">
+            <div class="section-head">
+                <h2>Prochains départs</h2>
+                <p class="lead">Les cinq trajets qui partent le plus tôt, avec leurs étapes.</p>
+            </div>
+            {% if departures is empty %}
+                <div class="empty"><p>Aucun départ prévu pour le moment.</p></div>
+            {% else %}
+                <ul class="rides">
+                    {% for trip in departures %}
+                        {% set first = trip.stops.first %}
+                        {% set last = trip.stops.last %}
+                        {% set available = trip.seatsAvailableBetween(first, last) %}
+                        {{ include('_partials/ride.html.twig', {
+                            departure: first,
+                            arrival: last,
+                            title: trip.itinerary,
+                            seats: available > 0 ? available ~ ' place' ~ (available > 1 ? 's') ~ ' libre' ~ (available > 1 ? 's') : null,
+                            full: 'Complet de bout en bout',
+                            rating: ratings[trip.driver.id] ?? null,
+                        }) }}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container how">
+            <div class="how-head">
+                <h2>Un trajet, plusieurs passagers</h2>
+                <p class="lead">Une place occupée jusqu’à Marrakech reste libre pour la suite du trajet. Personne ne paie la route qu’il ne fait pas.</p>
+            </div>
+            <ol class="how-steps">
+                <li>
+                    <span class="how-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></span>
+                    <h3>Cherchez</h3>
+                    <p>Départ, arrivée et date. Les étapes du trajet comptent aussi.</p>
+                </li>
+                <li>
+                    <span class="how-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4 10h16"/></svg></span>
+                    <h3>Réservez votre portion</h3>
+                    <p>Vous payez seulement les tronçons parcourus. Le paiement est simulé.</p>
+                </li>
+                <li>
+                    <span class="how-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6L4 9.6 9.6 9z"/></svg></span>
+                    <h3>Donnez votre avis</h3>
+                    <p>Après le trajet, notez le conducteur. Il peut vous noter aussi.</p>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <section class="section" id="annulation">
+        <div class="container">
+            <div class="rules">
+                <div class="rules-head">
+                    <h2>Annuler sans surprise</h2>
+                    <p class="lead">Le remboursement dépend du délai avant le départ. Si le conducteur annule, chaque passager est remboursé en totalité.</p>
+                </div>
+                <dl class="rules-figures">
+                    <div>
+                        <dt>jusqu’à 24 h avant le départ</dt>
+                        <dd>100&nbsp;%</dd>
+                    </div>
+                    <div>
+                        <dt>jusqu’à 2 h avant le départ</dt>
+                        <dd>50&nbsp;%</dd>
+                    </div>
+                    <div>
+                        <dt>moins de 2 h avant le départ</dt>
+                        <dd>0&nbsp;%</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-last">
+        <div class="container">
+            <div class="drive">
+                <div>
+                    <h2>Vous prenez la route ?</h2>
+                    <p class="lead">Publiez vos étapes et vos horaires. Un prix par tronçon vous est proposé selon la distance.</p>
+                </div>
+                <a class="button dark pill-arrow" href="{{ path('app_driver_publish') }}">
+                    Publier un trajet
+                    <span class="arrow-chip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                </a>
+            </div>
+        </div>
+    </section>
 {% endblock %}

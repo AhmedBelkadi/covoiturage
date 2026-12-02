@@ -1,0 +1,5 @@
+{# The name of a car, with a small car drawing. Expects: vehicle. #}
+<span class="vehicle">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5l1.9-4.7A2.2 2.2 0 0 1 7 6.4h10a2.2 2.2 0 0 1 2.1 1.4L21 12.5"/><path d="M3 12.5h18V17a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>
+    <span class="visually-hidden">Véhicule : </span>{{ vehicle.brand }} {{ vehicle.model }}{% if vehicle.color %}, {{ vehicle.color|lower }}{% endif %}
+</span>

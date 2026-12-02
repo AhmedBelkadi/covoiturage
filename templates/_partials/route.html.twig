@@ -1,0 +1,14 @@
+{# The stops of a trip on one line, the part to travel in full colour.
+   Expects: trip, start and end (positions of the part to highlight).
+   Hidden from screen readers: the row around it says the same thing in words. #}
+<ol class="route" aria-hidden="true">
+    {% for stop in trip.stops %}
+        {% set on = stop.position >= start and stop.position <= end %}
+        {% set leg = loop.last ? null : trip.legs.get(stop.position) %}
+        <li class="{{ on ? 'on' : 'off' }}{{ leg and leg.seatsAvailable == 0 ? ' leg-full' }}">
+            <span class="route-time">{{ stop.scheduledAt|date('H:i') }}</span>
+            <span class="route-city">{{ stop.city }}</span>
+            {% if leg and leg.seatsAvailable == 0 %}<span class="route-note">complet</span>{% endif %}
+        </li>
+    {% endfor %}
+</ol>

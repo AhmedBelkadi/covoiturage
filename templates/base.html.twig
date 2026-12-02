@@ -3,39 +3,97 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Covoiturage entre villes du Maroc : réservez une place sur tout ou partie d’un trajet.">
+        <meta name="theme-color" content="#17181b">
         <title>{% block title %}Accueil{% endblock %} · Covoiturage régional</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🚗</text></svg>">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%2210%22 fill=%22%2317181b%22/><path d=%22M9 22C13 22 13 10 23 10%22 fill=%22none%22 stroke=%22%23d4dc3a%22 stroke-width=%223%22/><circle cx=%229%22 cy=%2222%22 r=%223.5%22 fill=%22%23d4dc3a%22/><circle cx=%2223%22 cy=%2210%22 r=%223.5%22 fill=%22%23d4dc3a%22/></svg>">
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body>
-        <header>
-            <a class="brand" href="{{ path('app_home') }}">Covoiturage régional</a>
-            <nav>
-                <a href="{{ path('app_home') }}">Rechercher</a>
-                {% if app.user %}
-                    <a href="{{ path('app_booking_index') }}">Mes réservations</a>
-                    <a href="{{ path('app_driver_trips') }}">Espace conducteur</a>
-                    <a href="{{ path('app_profile', {id: app.user.id}) }}">Mon profil</a>
-                    {# data-turbo="false": these links need a full page load #}
-                    {% if is_granted('ROLE_ADMIN') %}
-                        <a href="{{ path('admin') }}" data-turbo="false">Administration</a>
+    <body class="{% block body_class %}{% endblock %}">
+        {% set route = app.request.attributes.get('_route') ?? '' %}
+        <header class="site-header">
+            <div class="container">
+                <a class="brand" href="{{ path('app_home') }}">
+                    {# Two towns and the road between them #}
+                    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" class="brand-tile"/><path d="M9 22C13 22 13 10 23 10" class="brand-road"/><circle cx="9" cy="22" r="3.5" class="brand-town"/><circle cx="23" cy="10" r="3.5" class="brand-town"/></svg>
+                    Covoiturage régional
+                </a>
+                <nav class="nav" aria-label="Navigation principale">
+                    <a href="{{ path('app_home') }}"{% if route in ['app_home', 'app_trip_search', 'app_trip_show'] %} aria-current="page"{% endif %}>Rechercher</a>
+                    {% if app.user %}
+                        <a href="{{ path('app_booking_index') }}"{% if route == 'app_booking_index' %} aria-current="page"{% endif %}>Mes réservations</a>
+                        <a href="{{ path('app_driver_trips') }}"{% if route starts with 'app_driver' %} aria-current="page"{% endif %}>Espace conducteur</a>
+                        <a href="{{ path('app_profile', {id: app.user.id}) }}"{% if route == 'app_profile' and app.request.attributes.get('id') == app.user.id %} aria-current="page"{% endif %}>Mon profil</a>
+                        {# data-turbo="false": these links need a full page load #}
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('admin') }}" data-turbo="false">Administration</a>
+                        {% endif %}
+                        <a class="nav-quiet" href="{{ logout_path() }}" data-turbo="false">Déconnexion</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}"{% if route == 'app_login' %} aria-current="page"{% endif %}>Connexion</a>
+                        <a class="nav-cta" href="{{ path('app_register') }}">Inscription</a>
                     {% endif %}
-                    <a href="{{ logout_path() }}" data-turbo="false">Déconnexion</a>
-                {% else %}
-                    <a href="{{ path('app_register') }}">Inscription</a>
-                    <a href="{{ path('app_login') }}">Connexion</a>
-                {% endif %}
-            </nav>
+                </nav>
+            </div>
         </header>
         <main>
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
-                    <p class="flash flash-{{ type }}" role="status">{{ message }}</p>
+                    <div class="container"><p class="flash flash-{{ type }}" role="status">{{ message }}</p></div>
                 {% endfor %}
             {% endfor %}
-            {% block body %}{% endblock %}
+            {# Full-width sections, used by the home and search pages #}
+            {% block wide %}{% endblock %}
+            <div class="container page">
+                {%- block body %}{% endblock -%}
+            </div>
         </main>
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-grid">
+                    <div class="footer-brand">
+                        <a class="brand" href="{{ path('app_home') }}">
+                            <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" class="brand-tile"/><path d="M9 22C13 22 13 10 23 10" class="brand-road"/><circle cx="9" cy="22" r="3.5" class="brand-town"/><circle cx="23" cy="10" r="3.5" class="brand-town"/></svg>
+                            Covoiturage régional
+                        </a>
+                        <p>Des trajets entre les villes du Maroc, réservés à la portion que vous faites.</p>
+                    </div>
+                    <nav class="footer-col" aria-label="Passagers">
+                        <h2>Passagers</h2>
+                        <ul>
+                            <li><a href="{{ path('app_home') }}#recherche">Rechercher un trajet</a></li>
+                            {% if app.user %}
+                                <li><a href="{{ path('app_booking_index') }}">Mes réservations</a></li>
+                            {% else %}
+                                <li><a href="{{ path('app_register') }}">Créer un compte</a></li>
+                                <li><a href="{{ path('app_login') }}">Se connecter</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    <nav class="footer-col" aria-label="Conducteurs">
+                        <h2>Conducteurs</h2>
+                        <ul>
+                            <li><a href="{{ path('app_driver_publish') }}">Publier un trajet</a></li>
+                            <li><a href="{{ path('app_driver_trips') }}">Mes trajets</a></li>
+                            <li><a href="{{ path('app_driver_vehicles') }}">Mes véhicules</a></li>
+                        </ul>
+                    </nav>
+                    <nav class="footer-col" aria-label="Le projet">
+                        <h2>Le projet</h2>
+                        <ul>
+                            <li><a href="{{ path('app_home') }}#annulation">Règles d’annulation</a></li>
+                            <li><a href="https://github.com/AhmedBelkadi/covoiturage" rel="noopener">Code source</a></li>
+                            <li><a href="https://www.openstreetmap.org/copyright" rel="noopener">Données OpenStreetMap</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <p class="footer-legal">
+                    <span>© 2026 Covoiturage régional. Projet de démonstration : le paiement est simulé.</span>
+                    <span>Photographie de la voiture : Volkswagen, retouchée.</span>
+                </p>
+            </div>
+        </footer>
     </body>
 </html>
