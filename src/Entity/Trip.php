@@ -239,7 +239,7 @@ class Trip
             $from = $stops[$leg->getPosition()];
             $to = $stops[$leg->getPosition() + 1];
             $lines[] = sprintf(
-                '%s %s → %s %s : %s MAD, places prises %d/%d',
+                '%s %s → %s %s : %s DH, places prises %d/%d',
                 $from->getCity(),
                 $from->getScheduledAt()->format('H:i'),
                 $to->getCity(),
